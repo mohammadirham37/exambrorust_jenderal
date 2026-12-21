@@ -1,0 +1,6 @@
+{
+  "identifier": "bar",
+  "description": "Bilah atas selama ujian.",
+  "windows": ["bar"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten", "allow-exam-view", "allow-reload-exam", "allow-finish-exam"]
+}

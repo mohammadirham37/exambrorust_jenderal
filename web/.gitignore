@@ -1,0 +1,4 @@
+bin/
+backend/.env
+backend/internal/webui/dist/*
+!backend/internal/webui/dist/.gitkeep

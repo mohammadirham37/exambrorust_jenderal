@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-reload-exam"
+description = "Enables the reload_exam command without any pre-configured scope."
+commands.allow = ["reload_exam"]
+
+[[permission]]
+identifier = "deny-reload-exam"
+description = "Denies the reload_exam command without any pre-configured scope."
+commands.deny = ["reload_exam"]

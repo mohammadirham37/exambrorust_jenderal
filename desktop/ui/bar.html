@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><title>ExamBro Jenderal</title><link rel="stylesheet" href="style.css"></head>
+<body>
+  <div class="bar">
+    <img src="logo.png" alt="">
+    <div class="who"><strong id="name"></strong> <span id="room"></span></div>
+    <div id="offline" class="bad" role="status" hidden>Koneksi terputus</div>
+    <div id="violations" class="bad" role="status" hidden></div>
+    <button id="reload">Muat ulang</button>
+    <button id="finish" class="primary">Selesai Ujian</button>
+    <div id="confirm" class="confirm" hidden>
+      <span>Jawaban sudah dikirim?</span>
+      <button id="yes" class="primary">Ya, selesai</button>
+      <button id="no">Batal</button>
+    </div>
+  </div>
+  <script src="bar.js"></script>
+</body>
+</html>
