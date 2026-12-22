@@ -6,7 +6,7 @@
 	import { downloads } from '#lib/downloads.js';
 
 	const steps = [
-		{ by: 'proktor', title: 'Buat token', text: 'Login dengan Google, isi nama ruangan, tempel link ujian, lalu klik Generate Token.' },
+		{ by: 'proktor', title: 'Buat token', text: 'Login dengan Google, isi nama ruangan, tempel link ujian, lalu klik Buat token.' },
 		{ by: 'proktor', title: 'Tampilkan di proyektor', text: 'Siswa butuh dua hal: email Anda dan token. Token berlaku 5 menit dan bisa dibuat lagi kapan saja.' },
 		{ by: 'siswa', title: 'Masuk dari aplikasi', text: 'Isi username proktor, token, dan nama. Soal baru terbuka setelah perangkat terkunci.' },
 		{ by: 'proktor', title: 'Pantau kelas', text: 'Dashboard menunjukkan siapa yang online dan siapa yang mencoba keluar, lengkap dengan jamnya.' },
@@ -43,6 +43,7 @@
 			<nav aria-label="Utama">
 				<a class="link" href="#simulasi">Simulasi</a>
 				<a class="link" href="#cara-pakai">Cara pakai</a>
+				<a class="link" href="/tutorial">Tutorial</a>
 				<a class="link" href="#download">Download</a>
 				<ThemeToggle />
 				<a class="btn small" href="/login">Login<span class="more">&nbsp;Proktor</span></a>
@@ -87,6 +88,7 @@
 					</li>
 				{/each}
 			</ol>
+			<p class="more-help"><a class="btn plain" href="/tutorial">Buka tutorial lengkap</a></p>
 		</div>
 	</section>
 
@@ -136,32 +138,10 @@
 </div>
 
 <style>
-	/* Tinta cetak LJK memakai cyan logo; navy untuk teks, abu pensil 2B untuk isian. */
 	.landing {
-		--ink: #071a33;
-		--ink-fixed: #071a33;
-		--paper: #ffffff;
-		--wash: #def4fd;
-		--print: #6fcdec;
-		--print-text: #14799c;
-		--pencil: #33383f;
-		--soft: #48607a;
-		--violation: #c9202d;
-		font-family: 'Archivo Variable', sans-serif;
 		background: var(--paper);
 		color: var(--ink);
 		line-height: 1.55;
-	}
-	:global(.dark) .landing {
-		--ink: #eaf7fd;
-		--ink-fixed: #1a4a7c;
-		--paper: #071a33;
-		--wash: #0c2747;
-		--print: #2f7fa6;
-		--print-text: #7cc9e6;
-		--pencil: #eaf7fd;
-		--soft: #a5bfd4;
-		--violation: #ff8088;
 	}
 	.landing :global(:is(a, button, summary):focus-visible) {
 		outline: 3px solid #0b8fc0;
@@ -308,6 +288,9 @@
 	}
 	.by {
 		font-weight: 600;
+	}
+	.more-help {
+		margin-top: 2.5rem;
 	}
 	.split {
 		display: grid;

@@ -42,7 +42,7 @@
 	}
 </script>
 
-<main class="grid min-h-svh place-items-center p-4">
+<main class="grid min-h-svh place-items-center bg-wash p-4">
 	<div class="w-full max-w-sm">
 		<div class="mb-6 flex justify-center"><Brand /></div>
 		<Card.Root>
@@ -73,7 +73,8 @@
 			</Card.Content>
 		</Card.Root>
 		<p class="mt-6 text-center text-sm">
-			<a href="/" class="text-muted-foreground hover:text-foreground">Kembali ke halaman utama</a>
+			<a href="/tutorial" class="mr-6 font-medium underline underline-offset-4">Cara pakai</a>
+			<a href="/" class="font-medium underline underline-offset-4">Halaman utama</a>
 		</p>
 	</div>
 </main>

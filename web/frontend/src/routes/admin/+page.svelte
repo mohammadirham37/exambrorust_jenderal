@@ -44,7 +44,7 @@
 {#if proctors}
 	<div class="flex flex-wrap items-end justify-between gap-4">
 		<div>
-			<h1 class="text-xl font-semibold tracking-tight">Semua proktor</h1>
+			<h1 class="display text-2xl">Semua proktor</h1>
 			<p class="text-sm text-muted-foreground tabular-nums">
 				{proctors.length} proktor, {sum('exam_count')} ujian, {sum('student_count')} siswa, {sum('online_count')} online
 				sekarang
@@ -60,7 +60,7 @@
 	</div>
 	<div class="overflow-x-auto rounded-lg border">
 		<Table.Root>
-			<Table.Header>
+			<Table.Header class="bg-muted">
 				<Table.Row>
 					<Table.Head>Proktor</Table.Head>
 					<Table.Head>Ruangan / Sekolah</Table.Head>

@@ -54,7 +54,7 @@
 			<ul class="divide-y">
 				{#each items as a (a.id)}
 					<li class="grid grid-cols-[5rem_1fr] gap-3 py-2.5 text-sm">
-						<span class="font-mono text-muted-foreground tabular-nums">{time(a.occurred_at)}</span>
+						<span class="text-muted-foreground tabular-nums">{time(a.occurred_at)}</span>
 						<div class="min-w-0">
 							<p class={a.is_violation ? 'font-medium text-destructive' : ''}>{activityLabel(a.type)}</p>
 							{#if a.detail}<p class="break-words text-muted-foreground">{a.detail}</p>{/if}

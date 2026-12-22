@@ -59,7 +59,7 @@
 {#if proctor}
 	<div class="flex flex-wrap items-end justify-between gap-4">
 		<div class="min-w-0">
-			<h1 class="text-xl font-semibold tracking-tight">{proctor.name}</h1>
+			<h1 class="display text-2xl">{proctor.name}</h1>
 			<p class="text-sm break-words text-muted-foreground">
 				{proctor.email} · {proctor.room_name || 'Ruangan belum diisi'}
 			</p>

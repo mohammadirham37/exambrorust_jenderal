@@ -6,13 +6,11 @@
 	import { api, ApiError, type Exam, type Me, type Participant } from '#lib/api.js';
 	import { dateTime } from '#lib/labels.js';
 	import ActivityDialog from '#lib/components/ActivityDialog.svelte';
-	import Brand from '#lib/components/Brand.svelte';
+	import AppHeader from '#lib/components/AppHeader.svelte';
 	import StudentTable from '#lib/components/StudentTable.svelte';
-	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import TokenPanel from '#lib/components/TokenPanel.svelte';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import * as Select from '#lib/components/ui/select/index.js';
@@ -28,18 +26,18 @@
 	let url = $state('');
 	let hosts = $state('');
 	let busy = $state(false);
+	let editing = $state(false); // formulir dibuka saat ujian sedang berjalan
 	let stale = $state(false); // pembaruan otomatis terakhir gagal
 	let detail = $state<Participant | null>(null);
 	let confirm = $state<{ title: string; text: string; action: string; run: () => Promise<void> } | null>(null);
 
 	const selected = $derived(exams.find((e) => e.id === selectedId));
+	const guide = [
+		'Tampilkan username proktor dan token di proyektor.',
+		'Siswa membuka aplikasi ExamBro, lalu mengisi username, token, dan nama.',
+		'Pantau siswa di halaman ini sampai semua selesai.'
+	];
 	const open = $derived(exams.find((e) => !e.closed_at));
-	const counts = $derived({
-		online: participants.filter((p) => p.online).length,
-		offline: participants.filter((p) => !p.online && !p.finished_at).length,
-		done: participants.filter((p) => p.finished_at).length,
-		flagged: participants.filter((p) => p.violation_count > 0).length
-	});
 
 	function report(e: unknown) {
 		if (e instanceof ApiError && e.status === 401) goto('/login');
@@ -99,6 +97,7 @@
 			exams = await api.exams();
 			if (selectedId !== exam.id) participants = [];
 			selectedId = exam.id;
+			editing = false;
 			await loadStudents();
 		} catch (e) {
 			report(e);
@@ -113,7 +112,7 @@
 		if (open && open.url !== url.trim() && open.participant_count > 0) {
 			confirm = {
 				title: 'Mulai ujian baru?',
-				text: `URL berbeda dari ujian yang sedang berjalan. Ujian lama akan ditutup dan kunci ${open.participant_count} siswa di dalamnya dilepas.`,
+				text: `Link berbeda dari ujian yang sedang berjalan. Ujian lama akan ditutup dan kunci ${open.participant_count} siswa di dalamnya dilepas.`,
 				action: 'Tutup dan mulai baru',
 				run
 			};
@@ -153,79 +152,89 @@
 			report(e);
 		}
 	}
-
-	async function logout() {
-		try {
-			await api.logout();
-			await goto('/login');
-		} catch (e) {
-			report(e);
-		}
-	}
 </script>
 
 <svelte:head><title>Dashboard Proktor · ExamBro Jenderal</title></svelte:head>
 
-{#if me}
-	<header class="border-b">
-		<div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
-			<Brand />
-			<div class="flex min-w-0 items-center gap-2">
-				<span class="hidden truncate text-sm text-muted-foreground sm:block">{me.email}</span>
-				{#if me.is_superadmin}<Button variant="outline" href="/admin">Superadmin</Button>{/if}
-				<ThemeToggle />
-				<Button variant="outline" onclick={logout}>Keluar</Button>
-			</div>
+{#snippet form(action: string)}
+	<form onsubmit={submit} class="grid gap-5">
+		<div class="grid gap-2">
+			<Label for="room">Ruangan / Sekolah</Label>
+			<Input id="room" required maxlength={80} bind:value={room} placeholder="Lab Komputer 1, SMA Negeri 1" />
+			<p class="text-sm text-muted-foreground">Tampil sebagai tanda air di layar siswa.</p>
 		</div>
-	</header>
+		<div class="grid gap-2">
+			<Label for="url">Link ujian</Label>
+			<Input id="url" type="url" required bind:value={url} placeholder="https://forms.gle/..." />
+		</div>
+		<details open={hosts !== ''}>
+			<summary class="w-fit cursor-pointer text-sm font-medium">Izinkan situs lain (opsional)</summary>
+			<div class="mt-3 grid gap-2">
+				<Label for="hosts">Domain tambahan, satu per baris</Label>
+				<Textarea id="hosts" class="bg-card" rows={2} bind:value={hosts} placeholder="sso.kampus.ac.id" />
+				<p class="text-sm text-muted-foreground">
+					Hanya perlu bila soal membuka situs lain. Domain ujian serta login Google dan Microsoft sudah
+					diizinkan otomatis.
+				</p>
+			</div>
+		</details>
+		<Button type="submit" size="lg" disabled={busy} class="sm:w-fit">{action}</Button>
+	</form>
+{/snippet}
 
-	<main class="mx-auto grid max-w-6xl gap-8 px-4 py-8">
-		<div class="grid items-start gap-6 lg:grid-cols-2">
-			<Card.Root>
-				<Card.Header>
-					<Card.Title>Siapkan ujian</Card.Title>
-					<Card.Description>Nama ruangan tampil sebagai watermark di layar siswa.</Card.Description>
-				</Card.Header>
-				<Card.Content>
-					<form onsubmit={submit} class="grid gap-4">
-						<div class="grid gap-2">
-							<Label for="room">Ruangan / Sekolah</Label>
-							<Input id="room" required maxlength={80} bind:value={room} placeholder="Lab Komputer 1, SMA Negeri 1" />
-						</div>
-						<div class="grid gap-2">
-							<Label for="url">URL ujian</Label>
-							<Input id="url" type="url" required bind:value={url} placeholder="https://forms.gle/..." />
-						</div>
-						<div class="grid gap-2">
-							<Label for="hosts">Domain tambahan yang boleh dibuka (opsional)</Label>
-							<Textarea id="hosts" rows={2} bind:value={hosts} placeholder="sso.kampus.ac.id" />
-							<p class="text-sm text-muted-foreground">
-								Domain ujian serta login Google dan Microsoft sudah diizinkan otomatis.
-							</p>
-						</div>
-						<Button type="submit" disabled={busy}>Generate Token</Button>
-					</form>
-				</Card.Content>
-			</Card.Root>
+{#if me}
+	<AppHeader {me} />
 
+	<div class="bg-wash">
+		<section class="mx-auto grid max-w-6xl items-start gap-10 px-4 pt-8 pb-12 lg:grid-cols-[1.35fr_1fr] lg:gap-16">
 			{#if open}
-				<TokenPanel exam={open} email={me.email} {busy} onrenew={() => generate(open.url, open.extra_hosts)} />
+				<div>
+					<h1 class="display mb-6 text-3xl">Ujian sedang berjalan</h1>
+					<TokenPanel exam={open} email={me.email} {busy} onrenew={() => generate(open.url, open.extra_hosts)} />
+				</div>
+				<div class="grid gap-5 lg:border-l lg:border-print lg:pl-10">
+					<div>
+						<p class="text-muted-foreground">Ruangan / Sekolah</p>
+						<p class="text-lg font-semibold">{me.room_name}</p>
+					</div>
+					<div class="min-w-0">
+						<p class="text-muted-foreground">Link ujian</p>
+						<a href={open.url} target="_blank" rel="noreferrer" class="line-clamp-2 font-semibold break-all underline underline-offset-4">{open.url}</a>
+					</div>
+					<div class="flex flex-wrap gap-2">
+						<Button variant="outline" aria-expanded={editing} onclick={() => (editing = !editing)}>
+							{editing ? 'Batal mengubah' : 'Ubah ruangan atau link'}
+						</Button>
+						<Button variant="destructive" onclick={() => askClose(open)}>Tutup ujian</Button>
+					</div>
+					{#if editing}<div class="border-t border-print pt-5">{@render form('Simpan dan buat token')}</div>{/if}
+				</div>
 			{:else}
-				<div class="grid min-h-48 place-items-center rounded-xl border border-dashed p-6 text-center text-muted-foreground">
-					Belum ada ujian yang berjalan. Token muncul di sini setelah Anda klik Generate Token.
+				<div>
+					<h1 class="display mb-6 text-3xl">Siapkan ujian</h1>
+					{@render form('Buat token')}
+				</div>
+				<div class="lg:border-l lg:border-print lg:pl-10">
+					<h2 class="text-lg font-semibold">Setelah token dibuat</h2>
+					<ol class="mt-4 grid gap-4">
+						{#each guide as g, i (g)}
+							<li class="grid grid-cols-[2rem_1fr] gap-3">
+								<span class="grid size-8 place-items-center rounded-full border-[1.5px] border-foreground text-sm font-bold" aria-hidden="true">{i + 1}</span>
+								<span class="pt-1">{g}</span>
+							</li>
+						{/each}
+					</ol>
+					<Button href="/tutorial" variant="outline" class="mt-6">Buka tutorial lengkap</Button>
 				</div>
 			{/if}
-		</div>
+		</section>
+	</div>
 
+	<main class="mx-auto max-w-6xl px-4 py-10">
 		{#if selected}
 			<section class="grid gap-4">
-				<div class="flex flex-wrap items-end justify-between gap-4">
-					<div>
-						<h2 class="text-xl font-semibold tracking-tight">Siswa</h2>
-						<p class="text-sm text-muted-foreground tabular-nums">
-							{counts.online} online, {counts.offline} offline, {counts.done} selesai, {counts.flagged} dengan pelanggaran
-						</p>
-					</div>
+				<div class="flex flex-wrap items-center justify-between gap-4">
+					<h2 class="display text-2xl">{selected.closed_at ? 'Riwayat siswa' : 'Siswa'}</h2>
 					<div class="flex flex-wrap items-center gap-2">
 						{#if exams.length > 1}
 							<Select.Root
@@ -252,10 +261,7 @@
 								</Select.Content>
 							</Select.Root>
 						{/if}
-						<Button variant="outline" onclick={refresh} disabled={busy}><RefreshCwIcon />Refresh</Button>
-						{#if !selected.closed_at}
-							<Button variant="destructive" onclick={() => askClose(selected)}>Tutup ujian</Button>
-						{/if}
+						<Button variant="outline" onclick={refresh} disabled={busy}><RefreshCwIcon />Muat ulang</Button>
 					</div>
 				</div>
 				{#if stale}
