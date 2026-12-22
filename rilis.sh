@@ -25,7 +25,8 @@ prop() { sed -n "s/^$1=//p" "$ROOT/mobile/keystore.properties"; }
 KP=$(prop storePassword) PP=$(prop keyPassword) "$BT/apksigner" sign --v4-signing-enabled false \
   --ks "$ROOT/mobile/$(prop storeFile)" --ks-key-alias "$(prop keyAlias)" \
   --ks-pass env:KP --key-pass env:PP --out out/ExamBro-Android.apk a.apk 2>/dev/null
-"$BT/aapt2" dump badging out/ExamBro-Android.apk | grep -q "versionName='$V'" || { echo "Versi APK tidak sama dengan desktop ($V)"; exit 1; }
+BADGING=$("$BT/aapt2" dump badging out/ExamBro-Android.apk)
+[[ $BADGING == *"versionName='$V'"* ]] || { echo "Versi APK tidak sama dengan desktop ($V)"; exit 1; }
 
 # Pembaruan macOS memakai arsip .app, bukan .dmg
 mkdir dmg; hdiutil attach -nobrowse -readonly -mountpoint dmg out/ExamBro-macOS.dmg >/dev/null
