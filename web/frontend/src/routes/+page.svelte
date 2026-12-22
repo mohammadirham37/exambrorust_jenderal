@@ -1,124 +1,425 @@
 <script lang="ts">
-	import { Button } from '#lib/components/ui/button/index.js';
 	import Brand from '#lib/components/Brand.svelte';
+	import EscapeDemo from '#lib/components/EscapeDemo.svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import TokenSheet from '#lib/components/TokenSheet.svelte';
 	import { downloads } from '#lib/downloads.js';
 
 	const steps = [
-		{
-			who: 'Proktor',
-			title: 'Siapkan token',
-			text: 'Login dengan akun Google, isi nama ruangan, tempel URL ujian, lalu klik Generate Token. Token 6 karakter berlaku 5 menit.'
-		},
-		{
-			who: 'Proktor',
-			title: 'Bagikan ke siswa',
-			text: 'Tampilkan email proktor dan token di proyektor. Kalau token habis, buat lagi. Siswa yang sudah masuk tidak terganggu.'
-		},
-		{
-			who: 'Siswa',
-			title: 'Masuk dari aplikasi',
-			text: 'Isi username proktor, token, dan nama. Soal baru terbuka setelah perangkat terkunci.'
-		},
-		{
-			who: 'Proktor',
-			title: 'Pantau dari dashboard',
-			text: 'Lihat siapa yang online dan siapa yang mencoba keluar aplikasi, lengkap dengan jam dan jenis pelanggarannya.'
-		},
-		{
-			who: 'Siswa',
-			title: 'Selesai Ujian',
-			text: 'Setelah jawaban terkirim, siswa menekan Selesai Ujian dan perangkat kembali normal.'
-		}
+		{ by: 'proktor', title: 'Buat token', text: 'Login dengan Google, isi nama ruangan, tempel link ujian, lalu klik Generate Token.' },
+		{ by: 'proktor', title: 'Tampilkan di proyektor', text: 'Siswa butuh dua hal: email Anda dan token. Token berlaku 5 menit dan bisa dibuat lagi kapan saja.' },
+		{ by: 'siswa', title: 'Masuk dari aplikasi', text: 'Isi username proktor, token, dan nama. Soal baru terbuka setelah perangkat terkunci.' },
+		{ by: 'proktor', title: 'Pantau kelas', text: 'Dashboard menunjukkan siapa yang online dan siapa yang mencoba keluar, lengkap dengan jamnya.' },
+		{ by: 'siswa', title: 'Tekan Selesai Ujian', text: 'Setelah jawaban terkirim, kunci dilepas dan perangkat kembali normal.' }
 	];
 
-	const protections = [
-		['Komputer', 'Layar penuh tanpa tombol tutup, pintasan seperti Alt+Tab diblokir, dan aplikasi terlarang ditutup otomatis.'],
-		['Android', 'Layar disematkan, tangkapan layar diblokir, dan setiap upaya keluar tercatat.'],
-		['Situs', 'Siswa hanya bisa membuka domain ujian, halaman login, dan domain yang Anda izinkan.']
+	const questions = [
+		['Apakah soal harus dipindah ke ExamBro?', 'Tidak. Soal tetap di Google Form, Moodle, atau LMS yang sudah Anda pakai. ExamBro hanya membuka link ujiannya.'],
+		['Apakah siswa perlu membuat akun?', 'Tidak. Siswa cukup mengisi username proktor, token, dan nama di aplikasi.'],
+		['Bagaimana kalau token habis saat siswa masih mengerjakan?', 'Tidak masalah. Token hanya dipakai untuk masuk, jadi siswa yang sudah mulai tidak terganggu.'],
+		['Bagaimana kalau perangkat siswa bermasalah di tengah ujian?', 'Proktor bisa melepas kunci satu siswa dari dashboard. Untuk melanjutkan, siswa masuk lagi dengan token baru.'],
+		['Kenapa muncul peringatan saat memasang?', 'Aplikasi ini belum memakai sertifikat berbayar dari Microsoft dan Apple. Di Windows, klik More info lalu Run anyway. Di macOS, buka Pengaturan Sistem, Privasi & Keamanan, lalu klik Tetap Buka. Di Android, izinkan browser memasang aplikasi.'],
+		['Apakah bisa dipakai di iPhone?', 'Belum. ExamBro tersedia untuk Windows, macOS, Linux, dan Android.']
 	];
+
+	const ua = navigator.userAgent;
+	const mine = /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows'
+		: /iPhone|iPad/.test(ua) ? '' : /Mac/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
+	const apps = downloads.toSorted((a, b) => Number(b.name === mine) - Number(a.name === mine));
 </script>
 
-<header class="border-b">
-	<div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
-		<Brand />
-		<div class="flex items-center gap-2">
-			<ThemeToggle />
-			<Button href="/login" variant="outline">Login Proktor</Button>
-		</div>
-	</div>
-</header>
+<svelte:head>
+	<title>ExamBro Jenderal, browser ujian untuk sekolah</title>
+	<meta
+		name="description"
+		content="ExamBro mengunci perangkat siswa selama ujian online dan melaporkan pelanggaran ke dashboard proktor. Bisa dipakai dengan Google Form, Moodle, dan LMS lain."
+	/>
+</svelte:head>
 
-<main class="mx-auto max-w-5xl px-4">
-	<section class="grid items-center gap-12 py-16 md:grid-cols-[1.2fr_1fr] md:py-24">
-		<div>
-			<h1 class="text-4xl font-semibold tracking-tight text-balance md:text-5xl">
-				Browser ujian yang mengunci perangkat siswa
-			</h1>
-			<p class="mt-5 max-w-prose text-lg text-muted-foreground">
-				Pakai Google Form, Moodle, atau LMS yang sudah ada. ExamBro mengunci layar selama ujian dan
-				melaporkan pelanggaran ke dashboard proktor.
-			</p>
-			<div class="mt-8 flex flex-wrap gap-3">
-				<Button href="#download" size="lg">Download aplikasi</Button>
-				<Button href="/login" size="lg" variant="outline">Login Proktor</Button>
-			</div>
-		</div>
-		<div class="rounded-xl border bg-card p-6" aria-hidden="true">
-			<p class="text-sm text-muted-foreground">Username proktor</p>
-			<p class="font-medium">guru@sekolah.sch.id</p>
-			<p class="mt-5 text-sm text-muted-foreground">Token</p>
-			<p class="font-mono text-5xl font-semibold tracking-[0.15em] text-primary">K7M4QX</p>
-			<p class="mt-5 text-sm text-muted-foreground">Berlaku 4:32 lagi</p>
-		</div>
-	</section>
+<div class="landing">
+	<div class="wash">
+		<header class="wrap top">
+			<Brand />
+			<nav aria-label="Utama">
+				<a class="link" href="#simulasi">Simulasi</a>
+				<a class="link" href="#cara-pakai">Cara pakai</a>
+				<a class="link" href="#download">Download</a>
+				<ThemeToggle />
+				<a class="btn small" href="/login">Login<span class="more">&nbsp;Proktor</span></a>
+			</nav>
+		</header>
 
-	<section class="border-t py-16">
-		<h2 class="text-2xl font-semibold tracking-tight">Alur ujian</h2>
-		<ol class="mt-8 divide-y border-y">
-			{#each steps as step, i (step.title)}
-				<li class="grid gap-1 py-5 md:grid-cols-[3rem_14rem_1fr] md:gap-4">
-					<span class="font-mono text-muted-foreground">{i + 1}</span>
-					<div>
-						<p class="font-medium">{step.title}</p>
-						<p class="text-sm text-primary">{step.who}</p>
-					</div>
-					<p class="text-muted-foreground">{step.text}</p>
-				</li>
-			{/each}
-		</ol>
-	</section>
-
-	<section class="py-16">
-		<h2 class="text-2xl font-semibold tracking-tight">Yang dikunci</h2>
-		<dl class="mt-8 grid gap-8 md:grid-cols-3">
-			{#each protections as [name, text] (name)}
-				<div>
-					<dt class="font-medium">{name}</dt>
-					<dd class="mt-2 text-muted-foreground">{text}</dd>
+		<section class="wrap hero">
+			<h1>Ujian online, layar siswa terkunci di soal</h1>
+			<div class="intro">
+				<p>
+					Tempel link Google Form, Moodle, atau LMS Anda, lalu bagikan tokennya. ExamBro mengunci
+					perangkat siswa dan mencatat setiap upaya keluar.
+				</p>
+				<div class="actions">
+					<a class="btn" href="/login">Saya proktor, buat token</a>
+					<a class="btn plain" href="#download">Saya siswa, download aplikasi</a>
 				</div>
-			{/each}
-		</dl>
+			</div>
+			<div class="sheet"><TokenSheet /></div>
+		</section>
+	</div>
+
+	<section id="simulasi" class="wrap block">
+		<h2>Coba keluar dari ujian</h2>
+		<p class="lead">Klik tombol di bawah layar siswa, lalu lihat apa yang diterima proktor.</p>
+		<EscapeDemo />
 	</section>
 
-	<section id="download" class="border-t py-16">
-		<h2 class="text-2xl font-semibold tracking-tight">Download</h2>
-		<ul class="mt-8 divide-y border-y">
-			{#each downloads as d (d.name)}
-				<li class="flex items-center justify-between gap-4 py-4">
+	<section id="cara-pakai" class="wash block">
+		<div class="wrap">
+			<h2>Satu ujian, lima langkah</h2>
+			<div class="lanes" aria-hidden="true"><span>Proktor</span><span>Siswa</span></div>
+			<ol class="steps">
+				{#each steps as s, i (s.title)}
+					<li class={s.by}>
+						<span class="num" aria-hidden="true">{i + 1}</span>
+						<div>
+							<h3>{s.title}</h3>
+							<p class="by">{s.by === 'siswa' ? 'Siswa' : 'Proktor'}</p>
+							<p>{s.text}</p>
+						</div>
+					</li>
+				{/each}
+			</ol>
+		</div>
+	</section>
+
+	<section id="download" class="wrap block split">
+		<div>
+			<h2>Aplikasi siswa</h2>
+			<p class="lead">
+				Dipasang di perangkat yang dipakai ujian. Proktor tidak perlu memasang apa pun, cukup buka
+				dashboard di browser.
+			</p>
+		</div>
+		<ul class="apps">
+			{#each apps as d (d.name)}
+				<li class={[d.name === mine && 'mine']}>
 					<div>
-						<p class="font-medium">{d.name}</p>
-						<p class="text-sm text-muted-foreground">{d.note}</p>
+						<p class="app">{d.name}</p>
+						<p class="soft">{d.note}{#if d.name === mine}. Cocok untuk perangkat ini.{/if}</p>
 					</div>
-					{#if d.url}
-						<Button href={d.url} variant="outline">Download</Button>
-					{:else}
-						<span class="text-sm text-muted-foreground">Segera hadir</span>
-					{/if}
+					<div class="files">
+						{#each d.files as f (f.url)}
+							<a class={['btn', 'small', d.name !== mine && 'plain']} href={f.url} aria-label="Download untuk {d.name} ({f.url.split('.').pop()})">{f.label}</a>
+						{/each}
+					</div>
 				</li>
 			{/each}
 		</ul>
 	</section>
-</main>
 
-<footer class="border-t py-8 text-center text-sm text-muted-foreground">© 2026 ExamBro Jenderal</footer>
+	<section class="wrap block split last">
+		<h2>Yang sering ditanyakan</h2>
+		<div class="faq">
+			{#each questions as [q, a] (q)}
+				<details>
+					<summary>{q}</summary>
+					<p>{a}</p>
+				</details>
+			{/each}
+		</div>
+	</section>
+
+	<footer>
+		<div class="wrap foot">
+			<p>© 2026 ExamBro Jenderal</p>
+			<a class="link" href="/login">Login Proktor</a>
+		</div>
+	</footer>
+</div>
+
+<style>
+	/* Tinta cetak LJK memakai cyan logo; navy untuk teks, abu pensil 2B untuk isian. */
+	.landing {
+		--ink: #071a33;
+		--ink-fixed: #071a33;
+		--paper: #ffffff;
+		--wash: #def4fd;
+		--print: #6fcdec;
+		--print-text: #14799c;
+		--pencil: #33383f;
+		--soft: #48607a;
+		--violation: #c9202d;
+		font-family: 'Archivo Variable', sans-serif;
+		background: var(--paper);
+		color: var(--ink);
+		line-height: 1.55;
+	}
+	:global(.dark) .landing {
+		--ink: #eaf7fd;
+		--ink-fixed: #1a4a7c;
+		--paper: #071a33;
+		--wash: #0c2747;
+		--print: #2f7fa6;
+		--print-text: #7cc9e6;
+		--pencil: #eaf7fd;
+		--soft: #a5bfd4;
+		--violation: #ff8088;
+	}
+	.landing :global(:is(a, button, summary):focus-visible) {
+		outline: 3px solid #0b8fc0;
+		outline-offset: 3px;
+	}
+	.wrap {
+		width: min(100% - 2.5rem, 75rem);
+		margin-inline: auto;
+	}
+	.wash {
+		background: var(--wash);
+	}
+	section {
+		scroll-margin-top: 1rem;
+	}
+	.top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		min-height: 4.5rem;
+		white-space: nowrap;
+	}
+	nav {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.link {
+		padding: 0.5rem 0.75rem;
+		font-weight: 500;
+	}
+	.link:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.3em;
+	}
+	nav .link,
+	.more {
+		display: none;
+	}
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 3.25rem;
+		padding: 0.5rem 1.375rem;
+		border: 1.5px solid var(--ink);
+		border-radius: 4px;
+		background: var(--ink);
+		color: var(--paper);
+		font-weight: 600;
+		text-align: center;
+	}
+	.btn:hover {
+		background: color-mix(in oklab, var(--ink) 85%, #35c6f4);
+	}
+	.btn.plain {
+		background: transparent;
+		color: var(--ink);
+	}
+	.btn.plain:hover {
+		background: color-mix(in oklab, transparent 90%, var(--ink));
+	}
+	.btn.small {
+		min-height: 2.75rem;
+		padding-inline: 1rem;
+	}
+	h1,
+	h2 {
+		font-weight: 760;
+		font-stretch: 118%;
+		letter-spacing: -0.025em;
+		text-wrap: balance;
+	}
+	h1 {
+		font-size: clamp(2.375rem, 5.6vw, 4.5rem);
+		line-height: 1.02;
+	}
+	h2 {
+		font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+		line-height: 1.1;
+	}
+	.hero {
+		display: grid;
+		gap: 2rem;
+		padding-block: 2.5rem 4rem;
+	}
+	.intro {
+		font-size: 1.125rem;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 1.5rem;
+		font-size: 1rem;
+	}
+	.sheet {
+		min-width: 0;
+	}
+	.block {
+		padding-block: 5rem;
+	}
+	.lead {
+		max-width: 38rem;
+		margin-block: 0.75rem 2rem;
+		font-size: 1.125rem;
+		color: var(--soft);
+	}
+	.lanes {
+		display: none;
+	}
+	.steps {
+		display: grid;
+		gap: 2rem;
+		margin-top: 2.5rem;
+	}
+	.steps li {
+		display: grid;
+		grid-template-columns: 2.5rem 1fr;
+		gap: 1rem;
+	}
+	.num {
+		display: grid;
+		place-items: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		border: 1.5px solid var(--ink);
+		border-radius: 50%;
+		font-weight: 700;
+	}
+	.proktor .num {
+		background: var(--ink);
+		color: var(--paper);
+	}
+	h3 {
+		font-size: 1.25rem;
+		font-weight: 680;
+		line-height: 1.3;
+	}
+	.by,
+	.soft {
+		color: var(--soft);
+	}
+	.by {
+		font-weight: 600;
+	}
+	.split {
+		display: grid;
+		gap: 1.5rem;
+	}
+	.apps li {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		min-height: 5rem;
+		padding: 0.875rem 1.25rem;
+		border-bottom: 1.5px solid var(--print);
+	}
+	.files {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: 0.5rem;
+	}
+	.apps .mine {
+		border-bottom: 0;
+		border-radius: 4px;
+		background: var(--wash);
+	}
+	.app {
+		font-size: 1.25rem;
+		font-weight: 680;
+	}
+	.last {
+		padding-top: 0;
+	}
+	details {
+		border-bottom: 1.5px solid var(--print);
+	}
+	summary {
+		padding-block: 1.125rem;
+		font-size: 1.125rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	details p {
+		max-width: 40rem;
+		padding-bottom: 1.25rem;
+		color: var(--soft);
+	}
+	footer {
+		border-top: 1.5px solid var(--print);
+	}
+	.foot {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-block: 1.5rem;
+	}
+	@media (width >= 48rem) {
+		nav .link {
+			display: block;
+		}
+		.more {
+			display: inline;
+		}
+		.lanes,
+		.steps {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			column-gap: 4rem;
+		}
+		.lanes {
+			margin-top: 2.5rem;
+			font-size: 1.125rem;
+			font-weight: 600;
+		}
+		.lanes span {
+			padding-bottom: 0.75rem;
+			border-bottom: 1.5px solid var(--ink);
+		}
+		.steps {
+			margin-top: 2rem;
+		}
+		/* Setiap langkah berada di jalur orang yang mengerjakannya. */
+		.steps .siswa {
+			grid-column: 2;
+		}
+		.steps .proktor {
+			grid-column: 1;
+		}
+		.by {
+			position: absolute;
+			clip-path: inset(50%);
+		}
+	}
+	@media (width >= 64rem) {
+		.hero {
+			grid-template-columns: 1.45fr 1fr;
+			align-items: end;
+			column-gap: 4rem;
+			row-gap: 3rem;
+			padding-top: 3.5rem;
+		}
+		.sheet {
+			grid-column: 1 / -1;
+		}
+		.split {
+			grid-template-columns: 1fr 1.6fr;
+			column-gap: 4rem;
+		}
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		:global(html:has(.landing)) {
+			scroll-behavior: smooth;
+		}
+	}
+</style>

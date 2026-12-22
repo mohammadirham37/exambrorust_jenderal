@@ -41,7 +41,7 @@ Tabel dibuat otomatis saat server dijalankan.
 - `DEV_LOGIN=false` dan `TRUST_PROXY=true`
 - `SUPERADMIN_EMAILS`: email yang boleh memantau semua proktor di `/admin`, pisahkan dengan koma
 
-Tautan unduhan di halaman depan diatur di `web/frontend/src/lib/downloads.ts`.
+Tautan unduhan di halaman depan mengarah ke rilis GitHub terbaru. Setiap rilis harus memuat berkas dengan nama yang tercantum di `web/frontend/src/lib/downloads.ts`.
 
 ## Desktop
 
