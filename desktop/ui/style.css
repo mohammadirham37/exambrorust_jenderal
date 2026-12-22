@@ -18,9 +18,9 @@ button:disabled { opacity: .55; }
 .login img { width: 48px; height: 48px; }
 .login h1 { font-size: 20px; margin: 0; }
 .login header p { margin: 0; color: var(--dim); }
-form { display: grid; gap: 14px; }
-label { display: grid; gap: 6px; font-weight: 500; }
-input { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); user-select: text; }
+form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; font-weight: 500; }
+input { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); user-select: text; }
 #token { font: 600 22px ui-monospace, Consolas, monospace; letter-spacing: .2em; text-transform: uppercase; }
 .note { margin: 0; color: var(--dim); font-size: 13px; }
 .message { margin: 0 0 16px; padding: 10px 12px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); }
