@@ -138,10 +138,32 @@
 </div>
 
 <style>
+	/* Tinta cetak LJK memakai cyan logo; navy untuk teks, abu pensil 2B untuk isian. */
 	.landing {
+		--ink: #071a33;
+		--ink-fixed: #071a33;
+		--paper: #ffffff;
+		--wash: #def4fd;
+		--print: #6fcdec;
+		--print-text: #14799c;
+		--pencil: #33383f;
+		--soft: #48607a;
+		--violation: #c9202d;
+		font-family: 'Archivo Variable', sans-serif;
 		background: var(--paper);
 		color: var(--ink);
 		line-height: 1.55;
+	}
+	:global(.dark) .landing {
+		--ink: #eaf7fd;
+		--ink-fixed: #1a4a7c;
+		--paper: #071a33;
+		--wash: #0c2747;
+		--print: #2f7fa6;
+		--print-text: #7cc9e6;
+		--pencil: #eaf7fd;
+		--soft: #a5bfd4;
+		--violation: #ff8088;
 	}
 	.landing :global(:is(a, button, summary):focus-visible) {
 		outline: 3px solid #0b8fc0;

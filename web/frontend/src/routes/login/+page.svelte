@@ -42,12 +42,12 @@
 	}
 </script>
 
-<main class="grid min-h-svh place-items-center bg-wash p-4">
+<main class="grid min-h-svh place-items-center bg-muted p-4">
 	<div class="w-full max-w-sm">
 		<div class="mb-6 flex justify-center"><Brand /></div>
-		<Card.Root>
-			<Card.Header>
-				<Card.Title>Masuk sebagai proktor</Card.Title>
+		<Card.Root class="shadow-xs">
+			<Card.Header class="text-center">
+				<Card.Title class="text-xl">Masuk sebagai proktor</Card.Title>
 				<Card.Description>
 					Email Google Anda menjadi username proktor yang diisi siswa di aplikasi ExamBro.
 				</Card.Description>
@@ -73,8 +73,8 @@
 			</Card.Content>
 		</Card.Root>
 		<p class="mt-6 text-center text-sm">
-			<a href="/tutorial" class="mr-6 font-medium underline underline-offset-4">Cara pakai</a>
-			<a href="/" class="font-medium underline underline-offset-4">Halaman utama</a>
+			<a href="/tutorial" class="mr-6 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Cara pakai</a>
+			<a href="/" class="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Halaman utama</a>
 		</p>
 	</div>
 </main>
