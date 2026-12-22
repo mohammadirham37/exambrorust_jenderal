@@ -33,8 +33,8 @@
 
 	const POLL_MS = 5000;
 	const guide = [
-		{ icon: PresentationIcon, title: 'Tampilkan token', text: 'Username dan token bisa dibuka penuh di proyektor.' },
-		{ icon: KeyRoundIcon, title: 'Siswa masuk', text: 'Siswa mengisi username, token, dan nama di aplikasi ExamBro.' },
+		{ icon: PresentationIcon, title: 'Tampilkan token', text: 'Email dan token bisa dibuka penuh di proyektor.' },
+		{ icon: KeyRoundIcon, title: 'Siswa masuk', text: 'Siswa mengisi email proktor, token, dan nama di aplikasi ExamBro.' },
 		{ icon: EyeIcon, title: 'Pantau kelas', text: 'Status dan pelanggaran siswa muncul di halaman ini.' }
 	];
 

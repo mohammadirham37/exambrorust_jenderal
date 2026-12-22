@@ -25,8 +25,6 @@ input { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border
 .note { margin: 0; color: var(--dim); font-size: 13px; }
 .message { margin: 0 0 16px; padding: 10px 12px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); }
 .message.error { border-color: var(--bad); color: var(--bad); }
-summary { color: var(--dim); font-size: 13px; }
-details label { margin-top: 10px; }
 
 .bar { height: 100vh; display: flex; align-items: center; gap: 14px; padding: 0 14px; background: var(--panel); border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; }
 .bar img { width: 28px; height: 28px; }

@@ -43,7 +43,7 @@ func (s *Server) clientLogin(w http.ResponseWriter, r *http.Request) {
 		Platform: in.Platform, AppVersion: clip(in.AppVersion, 20), SessionHash: hashToken(session),
 	}
 	if j.ProctorEmail == "" || j.Token == "" || j.Name == "" {
-		badRequest(w, "Username proktor, token, dan nama peserta wajib diisi")
+		badRequest(w, "Email proktor, token, dan nama peserta wajib diisi")
 		return
 	}
 	if j.DeviceID == "" || !slices.Contains(platforms, j.Platform) {
@@ -53,7 +53,7 @@ func (s *Server) clientLogin(w http.ResponseWriter, r *http.Request) {
 	res, err := s.store.Join(r.Context(), j)
 	switch {
 	case errors.Is(err, store.ErrNotFound):
-		writeError(w, http.StatusUnauthorized, "invalid_token", "Username proktor atau token salah")
+		writeError(w, http.StatusUnauthorized, "invalid_token", "Email proktor atau token salah")
 		return
 	case errors.Is(err, store.ErrTokenExpired):
 		writeError(w, http.StatusUnauthorized, "token_expired", "Token kedaluwarsa. Minta token baru ke proktor")

@@ -49,7 +49,7 @@
 			<Card.Header class="text-center">
 				<Card.Title class="text-xl">Masuk sebagai proktor</Card.Title>
 				<Card.Description>
-					Email Google Anda menjadi username proktor yang diisi siswa di aplikasi ExamBro.
+					Siswa mengisi email Google Anda sebagai email proktor di aplikasi ExamBro.
 				</Card.Description>
 			</Card.Header>
 			<Card.Content class="grid gap-4">

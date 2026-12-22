@@ -59,7 +59,7 @@
 	];
 
 	const problems = [
-		['Token ditolak', 'Token hanya berlaku 5 menit, dan token lama langsung mati saat proktor membuat yang baru. Pakai token yang sedang tampil di dashboard, dan pastikan username proktor diisi email yang sama persis.'],
+		['Token ditolak', 'Token hanya berlaku 5 menit, dan token lama langsung mati saat proktor membuat yang baru. Pakai token yang sedang tampil di dashboard, dan pastikan email proktor diketik sama persis.'],
 		['Siswa terlihat offline', 'Periksa koneksi internet di perangkat siswa. Begitu tersambung lagi, statusnya kembali online dengan sendirinya. Siswa tidak perlu masuk ulang.'],
 		['Perangkat mati atau restart di tengah ujian', 'Buat token baru, lalu minta siswa masuk lagi dengan nama yang sama di perangkat yang sama. Kejadian ini tercatat sebagai "Masuk ulang di tengah ujian".'],
 		['Google menolak login di dalam aplikasi', 'Google kadang memblokir login di browser selain Chrome atau Safari. Pakai Google Form yang tidak mewajibkan login, dan coba dulu sebelum hari ujian.'],
@@ -186,9 +186,9 @@
 			{@render step(2, 'Simpan pekerjaan Anda', save)}
 
 			{#snippet join()}
-				<p>Buka ExamBro, lalu isi tiga kolom ini. Username dan token ditampilkan proktor di depan kelas.</p>
+				<p>Buka ExamBro, lalu isi tiga kolom ini. Email dan token ditampilkan proktor di depan kelas.</p>
 				<dl class="grid max-w-md gap-4 rounded-lg border p-4">
-					{#each [['Username proktor', 'guru@sekolah.sch.id'], ['Token', 'K7M4QX'], ['Nama peserta', 'Budi Santoso']] as [k, v] (k)}
+					{#each [['Email proktor', 'guru@sekolah.sch.id'], ['Token ujian', 'K7M4QX'], ['Nama peserta', 'Budi Santoso']] as [k, v] (k)}
 						<div>
 							<dt class="text-sm text-muted-foreground">{k}</dt>
 							<dd class="mt-1 rounded-lg border border-input px-3 py-1.5 font-medium">{v}</dd>

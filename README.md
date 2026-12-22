@@ -11,7 +11,7 @@ Browser ujian yang mengunci perangkat siswa. Soal tetap berada di Google Form, M
 ## Alur
 
 1. Proktor login dengan Google, mengisi Ruangan / Sekolah dan URL ujian, lalu klik **Generate Token**. Token 6 karakter berlaku 5 menit.
-2. Siswa mengisi username proktor (email Google proktor), token, dan nama di aplikasi.
+2. Siswa mengisi email Google proktor, token, dan nama di aplikasi.
 3. Perangkat terkunci, lalu soal terbuka. Aplikasi melapor ke server setiap 15 detik, dan langsung saat ada pelanggaran.
 4. Proktor memantau status dan pelanggaran di dashboard. Siswa dianggap offline setelah 60 detik tanpa laporan.
 5. Siswa menekan **Selesai Ujian**, atau proktor menutup ujian. Kunci dilepas.

@@ -34,8 +34,8 @@
 
 	async function copy() {
 		try {
-			await navigator.clipboard.writeText(`Username proktor: ${email}\nToken: ${exam.token}`);
-			toast.success('Username dan token disalin');
+			await navigator.clipboard.writeText(`Email proktor: ${email}\nToken: ${exam.token}`);
+			toast.success('Email dan token disalin');
 		} catch {
 			toast.error('Browser menolak akses clipboard');
 		}
@@ -57,7 +57,7 @@
 <Card.Root class={['shadow-xs', className]}>
 	<Card.Header>
 		<Card.Title>Token untuk siswa</Card.Title>
-		<Card.Description>Siswa mengisi username dan token ini di aplikasi ExamBro.</Card.Description>
+		<Card.Description>Siswa mengisi email dan token ini di aplikasi ExamBro.</Card.Description>
 		<Card.Action>
 			{#if left}<Badge variant="secondary" class="tabular-nums">{countdown}</Badge>
 			{:else}<Badge variant="destructive">Kedaluwarsa</Badge>{/if}
@@ -65,7 +65,7 @@
 	</Card.Header>
 	<Card.Content class="grid gap-5">
 		<div class="grid gap-1">
-			<span class="text-sm text-muted-foreground">Username proktor</span>
+			<span class="text-sm text-muted-foreground">Email proktor</span>
 			<span class="text-base font-medium break-all">{email}</span>
 		</div>
 		<div class="grid max-w-md gap-3">
@@ -87,7 +87,7 @@
 <Dialog.Root bind:open={showBig}>
 	<Dialog.Content class="flex h-[92svh] w-[96vw] max-w-none flex-col items-center justify-center gap-10 px-[4vw] text-center sm:max-w-none">
 		<Dialog.Header class="items-center text-center">
-			<Dialog.Title class="text-xl font-normal text-muted-foreground">Username proktor</Dialog.Title>
+			<Dialog.Title class="text-xl font-normal text-muted-foreground">Email proktor</Dialog.Title>
 			<p class="text-[clamp(1.25rem,4vw,3.5rem)] leading-tight font-semibold break-all">{email}</p>
 		</Dialog.Header>
 		<div class="grid w-full gap-3">

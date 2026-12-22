@@ -21,6 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 class MainActivity : ComponentActivity() {
     private val vm: ExamViewModel by viewModels()
@@ -53,17 +54,17 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun login(server: String, email: String, token: String, name: String) {
+    private fun login(email: String, token: String, name: String) {
         lifecycleScope.launch {
-            allowLocalNetwork(server)
-            vm.login(server, email, token, name)
+            allowLocalNetwork(BuildConfig.SERVER)
+            vm.login(email, token, name)
         }
     }
 
     /** Android 17+ memblokir server di jaringan lokal sampai pengguna mengizinkan. */
     private suspend fun allowLocalNetwork(address: String) {
         if (Build.VERSION.SDK_INT < 37 || checkSelfPermission(LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED) return
-        val host = parseServer(address)?.host ?: return
+        val host = address.toHttpUrlOrNull()?.host ?: return
         val local = withContext(Dispatchers.IO) {
             runCatching { InetAddress.getAllByName(host).any { it.isSiteLocalAddress || it.isLinkLocalAddress } }
                 .getOrDefault(false)

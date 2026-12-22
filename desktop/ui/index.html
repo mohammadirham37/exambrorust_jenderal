@@ -6,12 +6,11 @@
     <header><img src="logo.png" alt=""><div><h1>ExamBro Jenderal</h1><p>Masuk ujian</p></div></header>
     <p id="message" class="message" role="status" hidden></p>
     <form id="form">
-      <label>Username proktor<input id="email" type="email" required autocomplete="off" spellcheck="false" placeholder="guru@sekolah.sch.id"></label>
-      <label>Token<input id="token" required maxlength="6" minlength="6" autocomplete="off" spellcheck="false"></label>
+      <label>Email proktor<input id="email" type="email" required autocomplete="off" spellcheck="false" placeholder="guru@sekolah.sch.id"></label>
+      <label>Token ujian<input id="token" required maxlength="6" minlength="6" autocomplete="off" spellcheck="false"></label>
       <label>Nama peserta<input id="name" required maxlength="100" autocomplete="off"></label>
       <p class="note">Komputer akan terkunci selama ujian. Browser, chat, dan perekam layar yang terbuka akan ditutup, jadi simpan dulu pekerjaan Anda.</p>
       <button id="submit" class="primary">Mulai ujian</button>
-      <details><summary>Pengaturan server</summary><label>Alamat server<input id="server" required spellcheck="false"></label></details>
     </form>
   </main>
   <script src="main.js"></script>

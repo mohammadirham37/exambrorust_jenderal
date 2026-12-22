@@ -58,12 +58,10 @@ fun ExamBroTheme(content: @Composable () -> Unit) {
 }
 
 @Composable
-fun LoginScreen(vm: ExamViewModel, onLogin: (server: String, email: String, token: String, name: String) -> Unit) {
-    var server by remember { mutableStateOf(vm.savedServer) }
+fun LoginScreen(vm: ExamViewModel, onLogin: (email: String, token: String, name: String) -> Unit) {
     var email by remember { mutableStateOf(vm.savedEmail) }
     var token by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
-    var showServer by remember { mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()), Alignment.TopCenter) {
         Column(
@@ -82,12 +80,12 @@ fun LoginScreen(vm: ExamViewModel, onLogin: (server: String, email: String, toke
             }
             OutlinedTextField(
                 email, { email = it }, Modifier.fillMaxWidth(), singleLine = true,
-                label = { Text("Username proktor") }, placeholder = { Text("guru@sekolah.sch.id") },
+                label = { Text("Email proktor") }, placeholder = { Text("guru@sekolah.sch.id") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             )
             OutlinedTextField(
                 token, { token = it.uppercase().filter(Char::isLetterOrDigit).take(6) }, Modifier.fillMaxWidth(),
-                singleLine = true, label = { Text("Token") },
+                singleLine = true, label = { Text("Token ujian") },
                 textStyle = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Monospace, letterSpacing = 4.sp),
                 keyboardOptions = KeyboardOptions(KeyboardCapitalization.Characters, autoCorrectEnabled = false),
             )
@@ -101,17 +99,9 @@ fun LoginScreen(vm: ExamViewModel, onLogin: (server: String, email: String, toke
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Button(
-                { onLogin(server, email, token, name) }, Modifier.fillMaxWidth().height(52.dp),
+                { onLogin(email, token, name) }, Modifier.fillMaxWidth().height(52.dp),
                 enabled = !vm.loggingIn && email.isNotBlank() && token.length == 6 && name.isNotBlank(),
             ) { Text(if (vm.loggingIn) "Memeriksa token..." else "Mulai ujian") }
-            if (showServer) {
-                OutlinedTextField(
-                    server, { server = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Alamat server") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                )
-            } else {
-                TextButton({ showServer = true }) { Text("Pengaturan server") }
-            }
         }
     }
 }

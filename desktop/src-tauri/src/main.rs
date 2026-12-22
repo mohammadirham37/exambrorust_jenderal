@@ -18,8 +18,9 @@ use tauri::{AppHandle, Manager, RunEvent, State, WindowEvent};
 
 use exam::{Exam, View};
 
+/// Alamat server tertanam di aplikasi; siswa tidak bisa mengubahnya.
 /// Bisa diganti saat build: EXAMBRO_SERVER=https://... npm run build
-const DEFAULT_SERVER: &str = match option_env!("EXAMBRO_SERVER") {
+const SERVER: &str = match option_env!("EXAMBRO_SERVER") {
     Some(url) => url,
     None if cfg!(debug_assertions) => "http://localhost:8080",
     None => "https://exambro.jenderalcorp.com",
@@ -27,7 +28,6 @@ const DEFAULT_SERVER: &str = match option_env!("EXAMBRO_SERVER") {
 
 #[derive(Clone, Serialize, Deserialize)]
 struct Settings {
-    server_url: String,
     device_id: String,
     #[serde(default)]
     proctor_email: String,
@@ -56,7 +56,6 @@ fn load_settings(app: &AppHandle) -> Settings {
         .and_then(|s| serde_json::from_str(&s).ok());
     saved.unwrap_or_else(|| {
         let s = Settings {
-            server_url: DEFAULT_SERVER.into(),
             device_id: uuid::Uuid::new_v4().to_string(),
             proctor_email: String::new(),
         };
@@ -85,7 +84,6 @@ fn settings(state: State<AppState>) -> Settings {
 async fn login(
     app: AppHandle,
     state: State<'_, AppState>,
-    server: String,
     email: String,
     token: String,
     name: String,
@@ -94,15 +92,13 @@ async fn login(
     if state.current().is_some() {
         return Ok(());
     }
-    let base = api::parse_server(&server)?;
     let device_id = {
         let mut s = state.settings.lock().unwrap();
-        s.server_url = base.as_str().trim_end_matches('/').to_string();
         s.proctor_email = email.trim().to_string();
         save_settings(&app, &s);
         s.device_id.clone()
     };
-    let client = api::Client::new(base)?;
+    let client = api::Client::new(SERVER)?;
     let session = client
         .login(&api::LoginRequest {
             proctor_email: &email,

@@ -9,7 +9,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -59,11 +58,6 @@ private data class ErrorBody(val error: Detail) {
 /** [message] sudah siap ditampilkan ke siswa. */
 class ApiException(val code: String, message: String) : Exception(message)
 
-fun parseServer(raw: String): HttpUrl? {
-    val text = raw.trim().trimEnd('/')
-    return (if ("://" in text) text else "https://$text").toHttpUrlOrNull()
-}
-
 class Api(private val base: HttpUrl) {
     private val http = OkHttpClient.Builder().callTimeout(10, TimeUnit.SECONDS).build()
     private val json = Json { ignoreUnknownKeys = true }
@@ -77,7 +71,7 @@ class Api(private val base: HttpUrl) {
     private inline fun <reified T> Json.decode(text: String): T = try {
         decodeFromString<T>(text)
     } catch (_: SerializationException) {
-        throw ApiException("bad_response", "Jawaban server tidak dikenali. Periksa alamat server.")
+        throw ApiException("bad_response", "Jawaban server tidak dikenali. Hubungi proktor.")
     }
 
     private suspend fun post(path: String, token: String?, body: String): String = withContext(Dispatchers.IO) {

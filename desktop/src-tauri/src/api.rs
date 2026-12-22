@@ -80,17 +80,9 @@ struct ErrorDetail {
     message: String,
 }
 
-pub fn parse_server(raw: &str) -> Result<Url, String> {
-    let raw = raw.trim().trim_end_matches('/');
-    let full = if raw.contains("://") { raw.to_string() } else { format!("https://{raw}") };
-    match Url::parse(&full) {
-        Ok(u) if matches!(u.scheme(), "http" | "https") && u.has_host() => Ok(u),
-        _ => Err("Alamat server tidak valid".into()),
-    }
-}
-
 impl Client {
-    pub fn new(base: Url) -> Result<Self, String> {
+    pub fn new(server: &str) -> Result<Self, String> {
+        let base = Url::parse(server).map_err(|e| e.to_string())?;
         let http = reqwest::Client::builder()
             .timeout(Duration::from_secs(10))
             .build()
@@ -117,7 +109,7 @@ impl Client {
             return res
                 .json()
                 .await
-                .map_err(|_| Error::Message("Jawaban server tidak dikenali. Periksa alamat server.".into()));
+                .map_err(|_| Error::Message("Jawaban server tidak dikenali. Hubungi proktor.".into()));
         }
         match res.json::<ErrorBody>().await {
             Ok(b) if b.error.code == "session_invalid" => Err(Error::SessionInvalid),

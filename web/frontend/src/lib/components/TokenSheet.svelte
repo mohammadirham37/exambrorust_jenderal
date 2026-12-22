@@ -29,7 +29,7 @@
 
 <div class="sheet">
 	<div class="info">
-		<p class="label">Username proktor</p>
+		<p class="label">Email proktor</p>
 		<p class="email">guru@sekolah.sch.id</p>
 		<p class="label token-label">Token</p>
 		<p class="token" aria-live="polite">{token}</p>

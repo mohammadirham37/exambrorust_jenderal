@@ -9,7 +9,6 @@ function show(text, error = false) {
 }
 
 invoke('settings').then((s) => {
-  $('server').value = s.server_url;
   $('email').value = s.proctor_email;
 });
 
@@ -20,7 +19,7 @@ $('form').addEventListener('submit', async (e) => {
   show('');
   try {
     await invoke('login', {
-      server: $('server').value, email: $('email').value, token: $('token').value, name: $('name').value,
+      email: $('email').value, token: $('token').value, name: $('name').value,
     });
     $('token').value = '';
   } catch (err) {

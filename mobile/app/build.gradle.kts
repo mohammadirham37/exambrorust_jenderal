@@ -22,8 +22,8 @@ android {
         applicationId = "com.jenderalcorp.exambro"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
     }
     signingConfigs {
         if (keystoreFile.exists()) create("release") {
@@ -36,10 +36,10 @@ android {
     buildTypes {
         debug {
             // 10.0.2.2 adalah localhost komputer dari dalam emulator.
-            buildConfigField("String", "DEFAULT_SERVER", "\"http://10.0.2.2:8080\"")
+            buildConfigField("String", "SERVER", "\"http://10.0.2.2:8080\"")
         }
         release {
-            buildConfigField("String", "DEFAULT_SERVER", "\"https://exambro.jenderalcorp.com\"")
+            buildConfigField("String", "SERVER", "\"https://exambro.jenderalcorp.com\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

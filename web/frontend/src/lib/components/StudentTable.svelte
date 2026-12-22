@@ -146,7 +146,7 @@
 				<Empty.Description>
 					{participants.length
 						? 'Ubah saringan atau kata pencariannya.'
-						: 'Siswa muncul di sini setelah masuk dengan username proktor dan token.'}
+						: 'Siswa muncul di sini setelah masuk dengan email proktor dan token.'}
 				</Empty.Description>
 			</Empty.Header>
 		</Empty.Root>

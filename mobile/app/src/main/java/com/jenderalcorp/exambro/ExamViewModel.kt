@@ -16,6 +16,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import okhttp3.HttpUrl.Companion.toHttpUrl
 
 data class ExamState(
     val session: Session,
@@ -32,7 +33,6 @@ class ExamViewModel(app: Application) : AndroidViewModel(app) {
     private val deviceId = prefs.getString("device_id", null)
         ?: UUID.randomUUID().toString().also { id -> prefs.edit { putString("device_id", id) } }
 
-    val savedServer get() = prefs.getString("server", null) ?: BuildConfig.DEFAULT_SERVER
     val savedEmail get() = prefs.getString("email", null).orEmpty()
 
     var exam by mutableStateOf<ExamState?>(null)
@@ -51,18 +51,14 @@ class ExamViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun newQueue() = EventQueue { SystemClock.elapsedRealtime() }
 
-    fun login(server: String, email: String, token: String, name: String) {
+    fun login(email: String, token: String, name: String) {
         if (loggingIn || exam != null) return
-        val url = parseServer(server) ?: return showMessage("Alamat server tidak valid", error = true)
-        prefs.edit {
-            putString("server", url.toString().trimEnd('/'))
-            putString("email", email.trim())
-        }
+        prefs.edit { putString("email", email.trim()) }
         loggingIn = true
         message = null
         viewModelScope.launch {
             try {
-                val client = Api(url)
+                val client = Api(BuildConfig.SERVER.toHttpUrl())
                 val session = client.login(
                     LoginRequest(
                         proctorEmail = email, token = token, name = name, deviceId = deviceId,

@@ -8,14 +8,14 @@
 	const steps = [
 		{ by: 'proktor', title: 'Buat token', text: 'Login dengan Google, isi nama ruangan, tempel link ujian, lalu klik Buat token.' },
 		{ by: 'proktor', title: 'Tampilkan di proyektor', text: 'Siswa butuh dua hal: email Anda dan token. Token berlaku 5 menit dan bisa dibuat lagi kapan saja.' },
-		{ by: 'siswa', title: 'Masuk dari aplikasi', text: 'Isi username proktor, token, dan nama. Soal baru terbuka setelah perangkat terkunci.' },
+		{ by: 'siswa', title: 'Masuk dari aplikasi', text: 'Isi email proktor, token, dan nama. Soal baru terbuka setelah perangkat terkunci.' },
 		{ by: 'proktor', title: 'Pantau kelas', text: 'Dashboard menunjukkan siapa yang online dan siapa yang mencoba keluar, lengkap dengan jamnya.' },
 		{ by: 'siswa', title: 'Tekan Selesai Ujian', text: 'Setelah jawaban terkirim, kunci dilepas dan perangkat kembali normal.' }
 	];
 
 	const questions = [
 		['Apakah soal harus dipindah ke ExamBro?', 'Tidak. Soal tetap di Google Form, Moodle, atau LMS yang sudah Anda pakai. ExamBro hanya membuka link ujiannya.'],
-		['Apakah siswa perlu membuat akun?', 'Tidak. Siswa cukup mengisi username proktor, token, dan nama di aplikasi.'],
+		['Apakah siswa perlu membuat akun?', 'Tidak. Siswa cukup mengisi email proktor, token, dan nama di aplikasi.'],
 		['Bagaimana kalau token habis saat siswa masih mengerjakan?', 'Tidak masalah. Token hanya dipakai untuk masuk, jadi siswa yang sudah mulai tidak terganggu.'],
 		['Bagaimana kalau perangkat siswa bermasalah di tengah ujian?', 'Proktor bisa melepas kunci satu siswa dari dashboard. Untuk melanjutkan, siswa masuk lagi dengan token baru.'],
 		['Kenapa muncul peringatan saat memasang?', 'Aplikasi ini belum memakai sertifikat berbayar dari Microsoft dan Apple. Di Windows, klik More info lalu Run anyway. Di macOS, buka Pengaturan Sistem, Privasi & Keamanan, lalu klik Tetap Buka. Di Android, izinkan browser memasang aplikasi.'],
