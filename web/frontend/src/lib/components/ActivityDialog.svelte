@@ -3,7 +3,10 @@
 	import { activityLabel, time } from '#lib/labels.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 
-	let { participant = $bindable() }: { participant: Participant | null } = $props();
+	let {
+		participant = $bindable(),
+		load = api.activities
+	}: { participant: Participant | null; load?: (id: string) => Promise<Activity[]> } = $props();
 
 	let items = $state<Activity[] | null>(null);
 	let error = $state('');
@@ -15,7 +18,7 @@
 		if (!id) return;
 		let stale = false;
 		error = '';
-		api.activities(id).then(
+		load(id).then(
 			(r) => {
 				if (!stale) items = r;
 			},

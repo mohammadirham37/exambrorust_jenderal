@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"slices"
 	"strings"
 )
 
@@ -16,11 +17,15 @@ type Config struct {
 	BaseURL            string // alamat publik portal, tanpa garis miring di akhir
 	GoogleClientID     string
 	GoogleClientSecret string
-	DevLogin           bool // login tanpa Google, hanya untuk pengembangan lokal
-	TrustProxy         bool // percaya X-Forwarded-For dari reverse proxy
+	DevLogin           bool     // login tanpa Google, hanya untuk pengembangan lokal
+	TrustProxy         bool     // percaya X-Forwarded-For dari reverse proxy
+	SuperadminEmails   []string // boleh memantau semua proktor
 }
 
 func (c Config) GoogleEnabled() bool { return c.GoogleClientID != "" && c.GoogleClientSecret != "" }
+func (c Config) IsSuperadmin(email string) bool {
+	return slices.Contains(c.SuperadminEmails, strings.ToLower(email))
+}
 func (c Config) SecureCookies() bool { return strings.HasPrefix(c.BaseURL, "https://") }
 
 func Load() (Config, error) {
@@ -34,6 +39,8 @@ func Load() (Config, error) {
 		DevLogin:           os.Getenv("DEV_LOGIN") == "true",
 		TrustProxy:         os.Getenv("TRUST_PROXY") == "true",
 	}
+	c.SuperadminEmails = strings.FieldsFunc(strings.ToLower(os.Getenv("SUPERADMIN_EMAILS")),
+		func(r rune) bool { return r == ',' || r == ' ' })
 	if c.DatabaseURL == "" {
 		return c, errors.New("DATABASE_URL wajib diisi (lihat .env.example)")
 	}

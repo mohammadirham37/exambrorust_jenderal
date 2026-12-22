@@ -78,6 +78,14 @@ func New(cfg config.Config, st *store.Store) http.Handler {
 			r.Post("/api/exams/{id}/close", s.closeExam)
 			r.Get("/api/participants/{id}/activities", s.activities)
 			r.Post("/api/participants/{id}/finish", s.finishParticipant)
+			// Superadmin hanya memantau, tidak mengubah ujian proktor lain.
+			r.Group(func(r chi.Router) {
+				r.Use(s.requireSuperadmin)
+				r.Get("/api/admin/proctors", s.adminProctors)
+				r.Get("/api/admin/proctors/{id}", s.adminProctor)
+				r.Get("/api/admin/exams/{id}", s.adminExam)
+				r.Get("/api/admin/participants/{id}/activities", s.adminActivities)
+			})
 		})
 	})
 	r.HandleFunc("/api/*", func(w http.ResponseWriter, r *http.Request) {

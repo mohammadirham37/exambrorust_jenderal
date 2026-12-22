@@ -39,6 +39,7 @@ Tabel dibuat otomatis saat server dijalankan.
 - `DATABASE_URL`, dan `BASE_URL` dengan alamat `https://` publik
 - `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`, dengan redirect URI `<BASE_URL>/auth/google/callback`
 - `DEV_LOGIN=false` dan `TRUST_PROXY=true`
+- `SUPERADMIN_EMAILS`: email yang boleh memantau semua proktor di `/admin`, pisahkan dengan koma
 
 Tautan unduhan di halaman depan diatur di `web/frontend/src/lib/downloads.ts`.
 

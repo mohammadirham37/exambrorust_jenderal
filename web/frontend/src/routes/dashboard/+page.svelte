@@ -3,7 +3,7 @@
 	import { toast } from 'svelte-sonner';
 	import RefreshCwIcon from '@lucide/svelte/icons/refresh-cw';
 	import { goto } from '$app/navigation';
-	import { api, ApiError, type Exam, type Participant, type Proctor } from '#lib/api.js';
+	import { api, ApiError, type Exam, type Me, type Participant } from '#lib/api.js';
 	import { dateTime } from '#lib/labels.js';
 	import ActivityDialog from '#lib/components/ActivityDialog.svelte';
 	import Brand from '#lib/components/Brand.svelte';
@@ -20,7 +20,7 @@
 
 	const POLL_MS = 5000;
 
-	let me = $state<Proctor>();
+	let me = $state<Me>();
 	let exams = $state<Exam[]>([]);
 	let selectedId = $state('');
 	let participants = $state<Participant[]>([]);
@@ -172,6 +172,7 @@
 			<Brand />
 			<div class="flex min-w-0 items-center gap-2">
 				<span class="hidden truncate text-sm text-muted-foreground sm:block">{me.email}</span>
+				{#if me.is_superadmin}<Button variant="outline" href="/admin">Superadmin</Button>{/if}
 				<ThemeToggle />
 				<Button variant="outline" onclick={logout}>Keluar</Button>
 			</div>

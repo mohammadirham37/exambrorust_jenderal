@@ -6,6 +6,20 @@ export type Proctor = {
 	room_name: string;
 };
 
+export type Me = Proctor & { is_superadmin: boolean };
+
+export type ProctorSummary = {
+	id: string;
+	email: string;
+	name: string;
+	room_name: string;
+	created_at: string;
+	exam_count: number;
+	exam_open: boolean;
+	student_count: number;
+	online_count: number;
+};
+
 export type Exam = {
 	id: string;
 	url: string;
@@ -75,8 +89,8 @@ export const api = {
 	config: () => request<{ google: boolean; dev_login: boolean }>('GET', '/api/config'),
 	devLogin: (email: string) => request<void>('POST', '/auth/dev', { email }),
 	logout: () => request<void>('POST', '/api/logout'),
-	me: () => request<Proctor>('GET', '/api/me'),
-	setRoom: (room_name: string) => request<Proctor>('PATCH', '/api/me', { room_name }),
+	me: () => request<Me>('GET', '/api/me'),
+	setRoom: (room_name: string) => request<Me>('PATCH', '/api/me', { room_name }),
 	exams: () => request<Exam[]>('GET', '/api/exams'),
 	exam: (id: string) =>
 		request<{ exam: Exam; participants: Participant[] }>('GET', `/api/exams/${id}`),
@@ -84,5 +98,14 @@ export const api = {
 		request<Exam>('POST', '/api/exams', { url, extra_hosts }),
 	closeExam: (id: string) => request<void>('POST', `/api/exams/${id}/close`),
 	activities: (id: string) => request<Activity[]>('GET', `/api/participants/${id}/activities`),
-	finishParticipant: (id: string) => request<void>('POST', `/api/participants/${id}/finish`)
+	finishParticipant: (id: string) => request<void>('POST', `/api/participants/${id}/finish`),
+	admin: {
+		proctors: () => request<ProctorSummary[]>('GET', '/api/admin/proctors'),
+		proctor: (id: string) =>
+			request<{ proctor: Proctor; exams: Exam[] }>('GET', `/api/admin/proctors/${id}`),
+		exam: (id: string) =>
+			request<{ exam: Exam; participants: Participant[] }>('GET', `/api/admin/exams/${id}`),
+		activities: (id: string) =>
+			request<Activity[]>('GET', `/api/admin/participants/${id}/activities`)
+	}
 };

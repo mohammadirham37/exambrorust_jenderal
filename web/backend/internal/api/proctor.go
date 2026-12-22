@@ -20,7 +20,16 @@ func pathID(w http.ResponseWriter, r *http.Request) (string, bool) {
 	return id, true
 }
 
-func (s *Server) me(w http.ResponseWriter, r *http.Request) { writeJSON(w, http.StatusOK, proctor(r)) }
+type profile struct {
+	store.Proctor
+	IsSuperadmin bool `json:"is_superadmin"`
+}
+
+func (s *Server) profile(p store.Proctor) profile { return profile{p, s.cfg.IsSuperadmin(p.Email)} }
+
+func (s *Server) me(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, s.profile(proctor(r)))
+}
 
 func (s *Server) updateMe(w http.ResponseWriter, r *http.Request) {
 	var in struct {
@@ -39,7 +48,7 @@ func (s *Server) updateMe(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, p)
+	writeJSON(w, http.StatusOK, s.profile(p))
 }
 
 func (s *Server) listExams(w http.ResponseWriter, r *http.Request) {
@@ -86,7 +95,11 @@ func (s *Server) getExam(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	e, err := s.store.Exam(r.Context(), proctor(r).ID, id)
+	s.writeExam(w, r, proctor(r).ID, id)
+}
+
+func (s *Server) writeExam(w http.ResponseWriter, r *http.Request, ownerID, id string) {
+	e, err := s.store.Exam(r.Context(), ownerID, id)
 	if err != nil {
 		fail(w, r, err)
 		return
@@ -116,7 +129,11 @@ func (s *Server) activities(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	list, err := s.store.Activities(r.Context(), proctor(r).ID, id)
+	s.writeActivities(w, r, proctor(r).ID, id)
+}
+
+func (s *Server) writeActivities(w http.ResponseWriter, r *http.Request, ownerID, id string) {
+	list, err := s.store.Activities(r.Context(), ownerID, id)
 	if err != nil {
 		fail(w, r, err)
 		return

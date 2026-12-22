@@ -11,7 +11,7 @@
 	}: {
 		participants: Participant[];
 		onactivity: (p: Participant) => void;
-		onfinish: (p: Participant) => void;
+		onfinish?: (p: Participant) => void; // kosong: hanya memantau
 	} = $props();
 
 	const rows = $derived(
@@ -69,7 +69,7 @@
 						</Button>
 					</Table.Cell>
 					<Table.Cell class="text-right">
-						{#if !p.finished_at}
+						{#if onfinish && !p.finished_at}
 							<Button size="sm" variant="ghost" onclick={() => onfinish(p)}>Lepas kunci</Button>
 						{/if}
 					</Table.Cell>

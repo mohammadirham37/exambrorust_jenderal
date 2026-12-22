@@ -59,7 +59,8 @@ func setup(t *testing.T) (http.Handler, *store.Store) {
 	if _, err := st.DB.Exec(context.Background(), `TRUNCATE proctors CASCADE`); err != nil {
 		t.Fatal(err)
 	}
-	return New(config.Config{BaseURL: "http://localhost", DevLogin: true}, st), st
+	return New(config.Config{BaseURL: "http://localhost", DevLogin: true,
+		SuperadminEmails: []string{"admin@pusat.id"}}, st), st
 }
 
 func loginProctor(t *testing.T, h http.Handler, email string) *client {
@@ -162,6 +163,47 @@ func TestProctorsAreIsolated(t *testing.T) {
 	b.do("POST", "/api/exams/"+id+"/close", nil, 404)
 	b.do("POST", "/api/participants/"+person+"/finish", nil, 404)
 	(&client{t: t, h: h}).do("GET", "/api/exams", nil, 401)
+}
+
+func TestSuperadminMonitorsEveryone(t *testing.T) {
+	h, _ := setup(t)
+	guru, admin := loginProctor(t, h, "guru@sekolah.id"), loginProctor(t, h, "Admin@Pusat.id")
+	guru.do("PATCH", "/api/me", map[string]string{"room_name": "A"}, 200)
+	exam := guru.do("POST", "/api/exams", map[string]any{"url": "https://ujian.id"}, 200)["id"].(string)
+	token := guru.do("GET", "/api/exams/"+exam, nil, 200)["exam"].(map[string]any)["token"].(string)
+	(&client{t: t, h: h}).do("POST", "/api/client/login", joinBody(token, "Budi"), 200)
+
+	if admin.do("GET", "/api/me", nil, 200)["is_superadmin"] != true || guru.do("GET", "/api/me", nil, 200)["is_superadmin"] != false {
+		t.Error("is_superadmin salah")
+	}
+	list, err := http.NewRequest("GET", "/api/admin/proctors", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list.AddCookie(admin.cookie)
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, list)
+	var rows []store.ProctorSummary
+	if err := json.Unmarshal(w.Body.Bytes(), &rows); err != nil || len(rows) != 2 {
+		t.Fatalf("daftar proktor: %v %s", err, w.Body)
+	}
+	i := slices.IndexFunc(rows, func(p store.ProctorSummary) bool { return p.Email == "guru@sekolah.id" })
+	if p := rows[i]; p.ExamCount != 1 || !p.ExamOpen || p.StudentCount != 1 || p.OnlineCount != 1 {
+		t.Errorf("ringkasan guru = %+v", p)
+	}
+	if p := rows[1-i]; p.ExamCount != 0 || p.ExamOpen || p.StudentCount != 0 {
+		t.Errorf("ringkasan admin = %+v", p)
+	}
+
+	paths := []string{"/api/admin/proctors/" + rows[i].ID, "/api/admin/exams/" + exam}
+	people := admin.do("GET", paths[1], nil, 200)["participants"].([]any)
+	paths = append(paths, "/api/admin/participants/"+people[0].(map[string]any)["id"].(string)+"/activities", "/api/admin/proctors")
+	for _, p := range paths {
+		admin.do("GET", p, nil, 200)
+		guru.do("GET", p, nil, 403)
+		(&client{t: t, h: h}).do("GET", p, nil, 401)
+	}
+	admin.do("POST", "/api/exams/"+exam+"/close", nil, 404) // hanya memantau
 }
 
 func TestExamURLValidation(t *testing.T) {
