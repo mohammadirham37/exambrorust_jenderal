@@ -136,6 +136,26 @@ func TestExamFlow(t *testing.T) {
 	}
 }
 
+func TestSameNameOnAnotherDevice(t *testing.T) {
+	h, _ := setup(t)
+	p := loginProctor(t, h, "guru@sekolah.id")
+	p.do("PATCH", "/api/me", map[string]string{"room_name": "SMA 1"}, 200)
+	exam := p.do("POST", "/api/exams", map[string]any{"url": "https://ujian.id"}, 200)
+	join := func(name, device string) any {
+		body := joinBody(exam["token"].(string), name)
+		body["device_id"] = device
+		return (&client{t: t, h: h}).do("POST", "/api/client/login", body, 200)["violation_count"]
+	}
+	for _, c := range []struct {
+		name, device string
+		want         float64
+	}{{"Budi", "a", 0}, {"Ani", "a", 0}, {"budi", "b", 1}} {
+		if n := join(c.name, c.device); n != c.want {
+			t.Errorf("%s di %s = %v, ingin %v", c.name, c.device, n, c.want)
+		}
+	}
+}
+
 func TestCloseExamFinishesStudents(t *testing.T) {
 	h, _ := setup(t)
 	p := loginProctor(t, h, "guru@sekolah.id")

@@ -300,7 +300,20 @@ func (s *Store) Join(ctx context.Context, in JoinInput) (JoinResult, error) {
 		if !created {
 			ev.Type, ev.IsViolation = "rejoined", true
 		}
-		out.ViolationCount, err = addEvents(ctx, tx, participantID, []Event{ev})
+		events := []Event{ev}
+		if created {
+			// Nama yang sama di perangkat lain bisa berarti orang lain ikut mengerjakan.
+			var other string
+			err = tx.QueryRow(ctx, `SELECT COALESCE(NULLIF(device_name,''),platform) FROM participants
+				WHERE exam_id=$1 AND lower(name)=lower($2) AND device_id<>$3 ORDER BY joined_at DESC LIMIT 1`,
+				examID, in.Name, in.DeviceID).Scan(&other)
+			if err == nil {
+				events = append(events, Event{Type: "duplicate_name", Detail: other, IsViolation: true, OccurredAt: time.Now()})
+			} else if !errors.Is(err, pgx.ErrNoRows) {
+				return err
+			}
+		}
+		out.ViolationCount, err = addEvents(ctx, tx, participantID, events)
 		return err
 	})
 	return out, err

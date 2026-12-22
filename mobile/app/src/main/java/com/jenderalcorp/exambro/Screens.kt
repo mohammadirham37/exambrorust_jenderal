@@ -153,7 +153,7 @@ fun ExamScreen(exam: ExamState, onPin: () -> Unit, onFinish: () -> Unit, onBlock
                 ExamWebView(exam.session, reload, visible = exam.locked, onBlocked)
                 Watermark("${exam.roomName} · ${exam.session.participantName}")
             }
-            if (!exam.locked) NotLocked(onPin)
+            if (!exam.locked) NotLocked(exam.shared, onPin)
         }
     }
 
@@ -169,15 +169,19 @@ fun ExamScreen(exam: ExamState, onPin: () -> Unit, onFinish: () -> Unit, onBlock
 }
 
 @Composable
-private fun NotLocked(onPin: () -> Unit) {
+private fun NotLocked(shared: Boolean, onPin: () -> Unit) {
     Column(
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(32.dp),
         verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("Layar belum terkunci", style = MaterialTheme.typography.headlineSmall)
+        Text(if (shared) "Tutup jendela lain" else "Layar belum terkunci", style = MaterialTheme.typography.headlineSmall)
         Spacer(Modifier.height(8.dp))
         Text(
-            "Soal tampil setelah aplikasi disematkan. Tutup layar terpisah bila ada, lalu pilih \"Sematkan\" atau \"Pin\".",
+            if (shared) {
+                "Soal disembunyikan karena ada jendela melayang atau layar terpisah. Tutup jendela itu, lalu ketuk layar ini."
+            } else {
+                "Soal tampil setelah aplikasi disematkan. Pilih \"Sematkan\" atau \"Pin\" saat diminta."
+            },
             textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(24.dp))

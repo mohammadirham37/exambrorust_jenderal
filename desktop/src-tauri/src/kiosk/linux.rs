@@ -124,3 +124,11 @@ fn active_pid(conn: &RustConnection, screen: usize) -> Result<Option<u32>, Box<d
         _ => Ok(None),
     }
 }
+
+pub fn overlays(_app: &AppHandle) -> Vec<String> {
+    vec![]
+}
+
+pub fn is_remote_session() -> bool {
+    false
+}

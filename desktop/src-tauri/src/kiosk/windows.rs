@@ -8,9 +8,10 @@ use std::{
     thread,
 };
 
-use tauri::AppHandle;
+use tauri::{AppHandle, Manager};
 use windows_sys::Win32::{
-    Foundation::{CloseHandle, LPARAM, LRESULT, WPARAM},
+    Foundation::{CloseHandle, HWND, LPARAM, LRESULT, RECT, WPARAM},
+    Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute},
     System::{
         LibraryLoader::GetModuleHandleW,
         Threading::{
@@ -23,14 +24,18 @@ use windows_sys::Win32::{
             GetAsyncKeyState, VK_APPS, VK_CONTROL, VK_ESCAPE, VK_F4, VK_LWIN, VK_RWIN, VK_SNAPSHOT, VK_SPACE, VK_TAB,
         },
         WindowsAndMessaging::{
-            CallNextHookEx, GetForegroundWindow, GetMessageW, GetWindowThreadProcessId, HC_ACTION, KBDLLHOOKSTRUCT,
-            LLKHF_ALTDOWN, MSG, PostThreadMessageW, SetWindowsHookExW, UnhookWindowsHookEx, WH_KEYBOARD_LL, WM_KEYDOWN,
-            WM_QUIT, WM_SYSKEYDOWN,
+            CallNextHookEx, EnumWindows, GetForegroundWindow, GetMessageW, GetSystemMetrics, GetWindowRect,
+            GetWindowThreadProcessId, HC_ACTION, HWND_TOPMOST, IsWindowVisible, KBDLLHOOKSTRUCT, LLKHF_ALTDOWN, MSG,
+            PostThreadMessageW, SM_REMOTESESSION, SWP_ASYNCWINDOWPOS, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
+            SetWindowPos, SetWindowsHookExW, UnhookWindowsHookEx, WH_KEYBOARD_LL, WM_KEYDOWN, WM_QUIT, WM_SYSKEYDOWN,
         },
     },
 };
+use windows_sys::core::BOOL;
 
 use super::Reporter;
+
+const WEBVIEW: &str = "msedgewebview2";
 
 static REPORT: RwLock<Option<Reporter>> = RwLock::new(None);
 static HOOK_THREAD: AtomicU32 = AtomicU32::new(0);
@@ -110,17 +115,101 @@ pub fn is_foreground() -> bool {
             return true;
         }
         // Dialog "pilih berkas" milik halaman ujian dibuka oleh proses WebView2.
+        process_name(pid).is_some_and(|name| name == WEBVIEW)
+    }
+}
+
+/// Nama berkas proses, huruf kecil tanpa .exe.
+fn process_name(pid: u32) -> Option<String> {
+    unsafe {
         let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
         if process.is_null() {
-            return false;
+            return None;
         }
         let mut buf = [0u16; 1024];
         let mut len = buf.len() as u32;
         let ok = QueryFullProcessImageNameW(process, 0, buf.as_mut_ptr(), &mut len);
         CloseHandle(process);
-        ok != 0
-            && String::from_utf16_lossy(&buf[..len as usize])
-                .to_lowercase()
-                .ends_with("\\msedgewebview2.exe")
+        let path = String::from_utf16_lossy(&buf[..len as usize]).to_lowercase();
+        let file = path.rsplit('\\').next()?;
+        (ok != 0).then(|| file.trim_end_matches(".exe").to_string())
     }
+}
+
+/// Jendela bawaan Windows dan driver grafis yang wajar berada di atas layar penuh.
+const SYSTEM_WINDOWS: &[&str] = &[
+    WEBVIEW,
+    "explorer",
+    "dwm",
+    "ctfmon",
+    "textinputhost",
+    "tabtip",
+    "shellexperiencehost",
+    "shellhost",
+    "startmenuexperiencehost",
+    "searchhost",
+    "searchapp",
+    "lockapp",
+    "consent",
+    "nvidia overlay",
+    "nvidia share",
+    "radeonsoftware",
+    "amdrsserv",
+];
+
+struct Scan {
+    exam: HWND,
+    reached: bool,
+    found: Vec<String>,
+}
+
+pub fn overlays(app: &AppHandle) -> Vec<String> {
+    let Some(exam) = app.get_webview_window(crate::windows::EXAM).and_then(|w| w.hwnd().ok()) else {
+        return vec![];
+    };
+    let mut scan = Scan { exam: exam.0, reached: false, found: vec![] };
+    unsafe {
+        EnumWindows(Some(above_exam), &raw mut scan as LPARAM);
+        if !scan.reached || scan.found.is_empty() {
+            return vec![];
+        }
+        let flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS;
+        SetWindowPos(scan.exam, HWND_TOPMOST, 0, 0, 0, 0, flags);
+    }
+    scan.found
+}
+
+/// EnumWindows berjalan dari jendela teratas, jadi berhenti begitu bertemu jendela ujian.
+unsafe extern "system" fn above_exam(window: HWND, data: LPARAM) -> BOOL {
+    unsafe {
+        let scan = &mut *(data as *mut Scan);
+        if window == scan.exam {
+            scan.reached = true;
+            return 0;
+        }
+        let mut pid = 0;
+        GetWindowThreadProcessId(window, &mut pid);
+        if pid == GetCurrentProcessId() || IsWindowVisible(window) == 0 {
+            return 1;
+        }
+        // Aplikasi Store yang tertutup tetap punya jendela "terlihat" yang disembunyikan DWM.
+        let mut cloaked = 0u32;
+        DwmGetWindowAttribute(window, DWMWA_CLOAKED as u32, (&raw mut cloaked).cast(), size_of::<u32>() as u32);
+        let mut rect: RECT = std::mem::zeroed();
+        GetWindowRect(window, &mut rect);
+        if cloaked != 0 || rect.right - rect.left < 80 || rect.bottom - rect.top < 40 {
+            return 1;
+        }
+        if let Some(name) = process_name(pid)
+            && !SYSTEM_WINDOWS.contains(&name.as_str())
+            && !scan.found.contains(&name)
+        {
+            scan.found.push(name);
+        }
+        1
+    }
+}
+
+pub fn is_remote_session() -> bool {
+    unsafe { GetSystemMetrics(SM_REMOTESESSION) != 0 }
 }

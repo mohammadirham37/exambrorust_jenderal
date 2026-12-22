@@ -6,6 +6,8 @@ import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
+import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -14,6 +16,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import java.net.InetAddress
 import kotlinx.coroutines.CompletableDeferred
@@ -28,7 +31,15 @@ class MainActivity : ComponentActivity() {
 
     /** Pemilih berkas membuka activity lain; itu bukan pelanggaran. */
     var pickingFile = false
+        set(value) {
+            field = value
+            if (value) vm.report("file_picker")
+        }
     private var wasPinned = false
+
+    /** False saat jendela lain (melayang, layar terpisah) sedang dipakai sementara ujian masih tampak. */
+    private var isTop = true
+    private var overlay = OverlayDetector()
 
     private val isPinned
         get() = getSystemService(ActivityManager::class.java).lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
@@ -84,14 +95,21 @@ class MainActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE or WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) window.setHideOverlayWindows(true)
         wasPinned = false
+        overlay = OverlayDetector()
+        if (isEmulator(this)) vm.report("virtual_machine", Build.MODEL)
         vm.exam?.let { allowLocalNetwork(it.session.examUrl) }
         pin()
+        var floating = false
         while (true) {
             val pinned = isPinned
             if (wasPinned && !pinned) vm.report("screen_unpinned")
             wasPinned = pinned
             if (isInMultiWindowMode) vm.report("split_screen")
-            vm.setLocked(pinned && !isInMultiWindowMode)
+            // Dua kali berturut-turut, agar jeda saat aplikasi ditutup tidak ikut terhitung.
+            val covered = !isTop && !pickingFile && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+            if (covered && floating) vm.report("floating_window")
+            floating = covered
+            vm.setLocked(pinned && !isInMultiWindowMode && !covered, covered || isInMultiWindowMode)
             delay(500)
         }
     }
@@ -100,6 +118,19 @@ class MainActivity : ComponentActivity() {
         if (isPinned) stopLockTask()
         window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE or WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) window.setHideOverlayWindows(false)
+    }
+
+    override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
+        super.onTopResumedActivityChanged(isTopResumedActivity)
+        isTop = isTopResumedActivity
+    }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (vm.exam != null && event.actionMasked == MotionEvent.ACTION_DOWN && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val mask = MotionEvent.FLAG_WINDOW_IS_OBSCURED or MotionEvent.FLAG_WINDOW_IS_PARTIALLY_OBSCURED
+            if (overlay.onTouch(event.flags and mask != 0, SystemClock.elapsedRealtime())) vm.report("floating_window")
+        }
+        return super.dispatchTouchEvent(event)
     }
 
     override fun onStop() {

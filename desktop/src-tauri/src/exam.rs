@@ -172,6 +172,12 @@ impl Exam {
         let started = Instant::now();
         let mut system = System::new().ok();
         let mut away = false;
+        let mut running: Vec<&str> = vec![];
+        let mut stubborn: Vec<&str> = vec![];
+        let mut overlays: Vec<String> = vec![];
+        if kiosk::is_remote_session() {
+            self.report("remote_session", "");
+        }
         for tick in 0u32.. {
             thread::sleep(Duration::from_millis(500));
             if self.ended() {
@@ -185,17 +191,33 @@ impl Exam {
                 windows::focus_exam(&self.app);
             }
             away = !foreground;
-            if tick % 6 == 0
-                && let Some(system) = &mut system
-            {
-                // Aplikasi yang memang sudah terbuka sebelum ujian, atau yang
-                // menyala lagi sendiri, tidak dihitung sebagai pelanggaran.
-                let grace = started.elapsed() < Duration::from_secs(15);
-                for app in close_blocked_apps(system) {
-                    if !grace {
-                        self.report("blocked_app", app);
+            if tick % 6 != 0 {
+                continue;
+            }
+            if let Err(e) = windows::cover_displays(&self.app, &self) {
+                eprintln!("gagal menutup layar lain: {e}");
+            }
+            let above = kiosk::overlays(&self.app);
+            for name in above.iter().filter(|n| !overlays.contains(n)) {
+                self.report("overlay_window", name);
+            }
+            overlays = above;
+            if let Some(system) = &mut system {
+                let found = close_blocked_apps(system);
+                // Aplikasi yang memang sudah terbuka sebelum ujian tidak dihitung
+                // sebagai pelanggaran.
+                if started.elapsed() > Duration::from_secs(15) {
+                    for app in &found {
+                        if !running.contains(app) {
+                            self.report("blocked_app", app);
+                        } else if !stubborn.contains(app) {
+                            // Menyala lagi sendiri atau tidak bisa ditutup, mis. layanan AnyDesk.
+                            self.report("lock_limited", &format!("{app} tetap berjalan"));
+                            stubborn.push(app);
+                        }
                     }
                 }
+                running = found;
             }
         }
     }

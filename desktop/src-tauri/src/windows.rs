@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use tauri::{
-    AppHandle, Manager, PhysicalPosition, PhysicalSize, Url, WebviewUrl, WebviewWindowBuilder,
+    AppHandle, Manager, PhysicalPosition, PhysicalSize, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
     webview::{DownloadEvent, NewWindowResponse},
 };
 
@@ -25,15 +25,8 @@ pub fn open_exam(app: &AppHandle, exam: &Arc<Exam>) -> tauri::Result<()> {
         pos = PhysicalPosition::new(pos.x + size.width as i32 / 3, pos.y + size.height as i32 / 3);
     }
 
-    let place = |b: tauri::WebviewWindow, p: PhysicalPosition<i32>, s: PhysicalSize<u32>| -> tauri::Result<()> {
-        // Ukuran dulu: di macOS mengubah ukuran menggeser posisi jendela.
-        b.set_size(s)?;
-        b.set_position(p)?;
-        b.show()
-    };
-
     let bar = locked_window(app, BAR, WebviewUrl::App("bar.html".into())).build()?;
-    place(bar, pos, PhysicalSize::new(size.width, bar_px))?;
+    place(&bar, pos, PhysicalSize::new(size.width, bar_px))?;
 
     let on_nav = exam.clone();
     let on_popup = exam.clone();
@@ -58,23 +51,39 @@ pub fn open_exam(app: &AppHandle, exam: &Arc<Exam>) -> tauri::Result<()> {
         .on_download(|_, event| !matches!(event, DownloadEvent::Requested { .. }))
         .build()?;
     place(
-        page.clone(),
+        &page,
         PhysicalPosition::new(pos.x, pos.y + bar_px as i32),
         PhysicalSize::new(size.width, size.height - bar_px),
     )?;
 
-    if kiosk::is_enforced() {
-        for (i, m) in main.available_monitors()?.iter().enumerate() {
-            if m.position() == monitor.position() {
-                continue;
-            }
-            let cover = locked_window(app, &format!("cover-{i}"), WebviewUrl::App("cover.html".into())).build()?;
-            place(cover, *m.position(), *m.size())?;
-            exam.report("multiple_displays", "");
-        }
-    }
+    cover_displays(app, exam)?;
     main.hide()?;
     page.set_focus()
+}
+
+/// Menutup layar selain layar ujian. Dipanggil lagi selama ujian karena monitor
+/// atau proyektor bisa dicolok belakangan.
+pub fn cover_displays(app: &AppHandle, exam: &Exam) -> tauri::Result<()> {
+    let Some(page) = app.get_webview_window(EXAM).filter(|_| kiosk::is_enforced()) else { return Ok(()) };
+    let Some(main) = page.current_monitor()? else { return Ok(()) };
+    for m in page.available_monitors()? {
+        let (pos, size) = (*m.position(), *m.size());
+        let label = format!("cover-{}-{}", pos.x, pos.y);
+        if pos == *main.position() || app.get_webview_window(&label).is_some() {
+            continue;
+        }
+        let cover = locked_window(app, &label, WebviewUrl::App("cover.html".into())).build()?;
+        place(&cover, pos, size)?;
+        exam.report("multiple_displays", "");
+    }
+    Ok(())
+}
+
+fn place(window: &WebviewWindow, position: PhysicalPosition<i32>, size: PhysicalSize<u32>) -> tauri::Result<()> {
+    // Ukuran dulu: di macOS mengubah ukuran menggeser posisi jendela.
+    window.set_size(size)?;
+    window.set_position(position)?;
+    window.show()
 }
 
 fn check(exam: &Exam, url: &Url) -> bool {

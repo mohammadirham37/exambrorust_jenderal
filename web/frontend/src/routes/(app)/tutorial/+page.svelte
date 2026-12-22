@@ -61,6 +61,7 @@
 	const problems = [
 		['Ada versi baru aplikasi', 'Tombol Perbarui muncul di layar masuk ExamBro bila ada versi baru. Tekan sebelum ujian dimulai. Di Android, izinkan pemasangan dari ExamBro saat diminta, lalu pilih Update.'],
 		['Token ditolak', 'Token hanya berlaku 5 menit, dan token lama langsung mati saat proktor membuat yang baru. Pakai token yang sedang tampil di dashboard, dan pastikan email proktor diketik sama persis.'],
+		['Soal di HP tiba-tiba tertutup', 'Ada jendela melayang, layar terpisah, atau sematan yang dilepas. Siswa menutup jendela itu dan mengunci layar lagi; jawabannya tidak hilang. Kejadian ini tercatat di dashboard.'],
 		['Siswa terlihat offline', 'Periksa koneksi internet di perangkat siswa. Begitu tersambung lagi, statusnya kembali online dengan sendirinya. Siswa tidak perlu masuk ulang.'],
 		['Perangkat mati atau restart di tengah ujian', 'Buat token baru, lalu minta siswa masuk lagi dengan nama yang sama di perangkat yang sama. Kejadian ini tercatat sebagai "Masuk ulang di tengah ujian".'],
 		['Google menolak login di dalam aplikasi', 'Google kadang memblokir login di browser selain Chrome atau Safari. Pakai Google Form yang tidak mewajibkan login, dan coba dulu sebelum hari ujian.'],

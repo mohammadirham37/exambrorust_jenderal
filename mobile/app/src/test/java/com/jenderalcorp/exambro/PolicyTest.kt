@@ -30,6 +30,22 @@ class PolicyTest {
     }
 
     @Test
+    fun overlayMustPersist() {
+        val toast = OverlayDetector()
+        assertFalse(toast.onTouch(false, 1000))
+        assertFalse(toast.onTouch(true, 2000))
+        assertFalse(toast.onTouch(false, 7000))
+        val floating = OverlayDetector()
+        assertFalse(floating.onTouch(false, 1000))
+        assertFalse(floating.onTouch(true, 2000))
+        assertTrue(floating.onTouch(true, 6000))
+        assertFalse(floating.onTouch(true, 12000)) // sudah dilaporkan
+        val edgePanel = OverlayDetector()
+        assertFalse(edgePanel.onTouch(true, 1000))
+        assertFalse(edgePanel.onTouch(true, 9000))
+    }
+
+    @Test
     fun queueKeepsEventsUntilConfirmed() {
         var now = 0L
         val queue = EventQueue { now }

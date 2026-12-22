@@ -35,6 +35,17 @@ pub fn unlock(app: &AppHandle) {
     }
 }
 
+/// Jendela aplikasi lain yang tampil di atas soal (mis. asisten AI melayang), sekaligus
+/// menaikkan kembali jendela ujian. Baru tersedia di Windows.
+pub fn overlays(app: &AppHandle) -> Vec<String> {
+    platform::overlays(app)
+}
+
+/// Komputer sedang dikendalikan lewat Remote Desktop. Baru tersedia di Windows.
+pub fn is_remote_session() -> bool {
+    platform::is_remote_session()
+}
+
 /// Apakah aplikasi ini (termasuk dialog pilih berkasnya) sedang di depan.
 pub fn is_foreground() -> bool {
     platform::is_foreground()

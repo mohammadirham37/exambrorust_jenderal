@@ -34,3 +34,11 @@ pub fn unlock(app: &AppHandle) {
 pub fn is_foreground() -> bool {
     NSRunningApplication::currentApplication().isActive()
 }
+
+pub fn overlays(_app: &AppHandle) -> Vec<String> {
+    vec![]
+}
+
+pub fn is_remote_session() -> bool {
+    false
+}

@@ -72,10 +72,12 @@ Tidak ada aplikasi biasa yang bisa mengunci perangkat sepenuhnya. Karena itu pel
 
 | Platform | Yang tidak bisa dicegah |
 | --- | --- |
-| Windows | Ctrl+Alt+Del. Kembali dari sana dan membuka aplikasi lain akan tercatat. |
-| macOS | Cmd+Tab diblokir sistem tetapi tidak tercatat. Perekam layar di macOS 15+ bisa mengabaikan perlindungan layar. |
+| Windows | Ctrl+Alt+Del. Kembali dari sana dan membuka aplikasi lain akan tercatat. Jendela aplikasi lain di atas soal tercatat dan jendela ujian dinaikkan lagi. |
+| macOS | Cmd+Tab diblokir sistem tetapi tidak tercatat. Perekam layar di macOS 15+ bisa mengabaikan perlindungan layar. Jendela aplikasi lain yang selalu di atas tidak terdeteksi. |
 | Linux | Pintasan yang sudah dipegang GNOME/KDE. Pakai sesi Xorg; Wayland hanya mendeteksi sebagian. |
-| Android | Siswa bisa melepas sematan. Soal langsung disembunyikan dan kejadiannya tercatat. |
+| Android | Siswa bisa melepas sematan. Soal langsung disembunyikan dan kejadiannya tercatat. Jendela melayang dan layar terpisah diperlakukan sama. |
+
+Yang tidak bisa dideteksi di semua platform: perangkat kedua (HP lain, contekan kertas), aplikasi ExamBro yang dimodifikasi, dan siswa yang membuka link soal di browser biasa. Jangan bagikan link soal di luar portal, dan buka formulir hanya selama jam ujian.
 
 Di Android 17+, aplikasi meminta izin jaringan lokal bila server atau halaman ujian berada di LAN sekolah. Siswa harus memilih **Izinkan**.
 

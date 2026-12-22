@@ -30,6 +30,8 @@ data class ExamState(
     val online: Boolean = true,
     /** Layar sedang disematkan dan tidak dibagi; soal hanya tampil bila true. */
     val locked: Boolean = false,
+    /** Ada jendela lain di layar; siswa harus menutupnya dulu. */
+    val shared: Boolean = false,
     val finishing: Boolean = false,
 )
 
@@ -130,10 +132,10 @@ class ExamViewModel(app: Application) : AndroidViewModel(app) {
         if (exam != null && queue.add(type, detail)) wake.trySend(Unit)
     }
 
-    fun setLocked(locked: Boolean) {
+    fun setLocked(locked: Boolean, shared: Boolean) {
         val current = exam ?: return
-        if (current.locked != locked) {
-            exam = current.copy(locked = locked)
+        if (current.locked != locked || current.shared != shared) {
+            exam = current.copy(locked = locked, shared = shared)
             wake.trySend(Unit)
         }
     }

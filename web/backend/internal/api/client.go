@@ -15,10 +15,13 @@ import (
 var violationTypes = map[string]bool{
 	"app_left":         true, // berpindah atau keluar dari aplikasi
 	"screen_unpinned":  true, // Android: sematan layar dilepas
-	"split_screen":     true, // Android: layar dibagi / jendela mengambang
+	"split_screen":     true, // Android: layar dibagi
+	"floating_window":  true, // Android: jendela melayang atau gambar-dalam-gambar
+	"overlay_window":   true, // desktop: jendela lain tampil di atas soal
+	"remote_session":   true, // desktop: dikendalikan lewat Remote Desktop
 	"blocked_app":      true, // desktop: aplikasi terlarang ditutup paksa
 	"blocked_shortcut": true, // desktop: pintasan terlarang ditekan
-	"virtual_machine":  true, // desktop: berjalan di mesin virtual
+	"virtual_machine":  true, // berjalan di mesin virtual atau emulator
 }
 
 var platforms = []string{"windows", "macos", "linux", "android"}
