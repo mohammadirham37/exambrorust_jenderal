@@ -30,4 +30,28 @@ $('form').addEventListener('submit', async (e) => {
   }
 });
 
-listen('exam-ended', (e) => show(e.payload));
+async function checkUpdate() {
+  const version = await invoke('check_update');
+  $('update').hidden = !version;
+  if (version) $('update-text').textContent = `Versi ${version} tersedia`;
+}
+
+$('update-button').addEventListener('click', async () => {
+  const label = $('update-text').textContent;
+  $('update-button').disabled = $('submit').disabled = true;
+  $('update-text').textContent = 'Mengunduh pembaruan...';
+  show('');
+  try {
+    await invoke('install_update'); // aplikasi terbuka ulang bila berhasil
+  } catch (err) {
+    show(String(err), true);
+  }
+  $('update-text').textContent = label;
+  $('update-button').disabled = $('submit').disabled = false;
+});
+
+listen('update-progress', (e) => {
+  $('update-text').textContent = e.payload < 100 ? `Mengunduh pembaruan ${e.payload}%` : 'Memasang pembaruan...';
+});
+listen('exam-ended', (e) => { show(e.payload); checkUpdate(); });
+checkUpdate();

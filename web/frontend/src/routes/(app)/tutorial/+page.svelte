@@ -59,6 +59,7 @@
 	];
 
 	const problems = [
+		['Ada versi baru aplikasi', 'Tombol Perbarui muncul di layar masuk ExamBro bila ada versi baru. Tekan sebelum ujian dimulai. Di Android, izinkan pemasangan dari ExamBro saat diminta, lalu pilih Update.'],
 		['Token ditolak', 'Token hanya berlaku 5 menit, dan token lama langsung mati saat proktor membuat yang baru. Pakai token yang sedang tampil di dashboard, dan pastikan email proktor diketik sama persis.'],
 		['Siswa terlihat offline', 'Periksa koneksi internet di perangkat siswa. Begitu tersambung lagi, statusnya kembali online dengan sendirinya. Siswa tidak perlu masuk ulang.'],
 		['Perangkat mati atau restart di tengah ujian', 'Buat token baru, lalu minta siswa masuk lagi dengan nama yang sama di perangkat yang sama. Kejadian ini tercatat sebagai "Masuk ulang di tengah ujian".'],

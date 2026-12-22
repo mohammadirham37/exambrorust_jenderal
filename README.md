@@ -80,3 +80,11 @@ Tidak ada aplikasi biasa yang bisa mengunci perangkat sepenuhnya. Karena itu pel
 Di Android 17+, aplikasi meminta izin jaringan lokal bila server atau halaman ujian berada di LAN sekolah. Siswa harus memilih **Izinkan**.
 
 Google dapat menolak login akun di dalam aplikasi ("browser ini mungkin tidak aman"). Uji dulu, atau pakai formulir yang tidak mewajibkan login.
+
+## Merilis versi baru
+
+1. Naikkan versi di `desktop/src-tauri/tauri.conf.json`, `desktop/src-tauri/Cargo.toml` (dan `Cargo.lock`), serta `versionName` dan `versionCode` di `mobile/app/build.gradle.kts`.
+2. Push ke `main` dan tunggu GitHub Actions selesai.
+3. Jalankan `./rilis.sh <run-id> catatan.md`. Skrip ini butuh kunci lokal yang tidak ada di repo: `mobile/exambro-release.jks`, `mobile/keystore.properties`, `desktop/exambro-updater.key`, dan `desktop/exambro-updater.password`.
+
+Aplikasi yang sudah terpasang membaca `latest.json` dari rilis terbaru dan menampilkan tombol Perbarui di layar masuk.

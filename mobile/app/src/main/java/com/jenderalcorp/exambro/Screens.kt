@@ -78,6 +78,20 @@ fun LoginScreen(vm: ExamViewModel, onLogin: (email: String, token: String, name:
             vm.message?.let {
                 Text(it, color = if (vm.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
             }
+            vm.update?.let { version ->
+                Row(
+                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.medium)
+                        .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val progress = vm.updateProgress
+                    Text(
+                        if (progress == null) "Versi $version tersedia" else "Mengunduh pembaruan $progress%",
+                        Modifier.weight(1f),
+                    )
+                    TextButton(vm::installUpdate, enabled = progress == null && !vm.loggingIn) { Text("Perbarui") }
+                }
+            }
             OutlinedTextField(
                 email, { email = it }, Modifier.fillMaxWidth(), singleLine = true,
                 label = { Text("Email proktor") }, placeholder = { Text("guru@sekolah.sch.id") },
@@ -100,7 +114,7 @@ fun LoginScreen(vm: ExamViewModel, onLogin: (email: String, token: String, name:
             )
             Button(
                 { onLogin(email, token, name) }, Modifier.fillMaxWidth().height(52.dp),
-                enabled = !vm.loggingIn && email.isNotBlank() && token.length == 6 && name.isNotBlank(),
+                enabled = !vm.loggingIn && vm.updateProgress == null && email.isNotBlank() && token.length == 6 && name.isNotBlank(),
             ) { Text(if (vm.loggingIn) "Memeriksa token..." else "Mulai ujian") }
         }
     }

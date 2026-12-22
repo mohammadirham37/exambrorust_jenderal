@@ -1,15 +1,20 @@
 package com.jenderalcorp.exambro
 
 import android.app.Application
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.content.FileProvider
 import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import java.io.File
+import java.io.IOException
 import java.util.UUID
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -44,15 +49,58 @@ class ExamViewModel(app: Application) : AndroidViewModel(app) {
     var loggingIn by mutableStateOf(false)
         private set
 
+    /** Versi baru yang bisa dipasang. */
+    var update by mutableStateOf<String?>(null)
+        private set
+    /** Persen unduhan pembaruan; null bila tidak sedang mengunduh. */
+    var updateProgress by mutableStateOf<Int?>(null)
+        private set
+
+    private val updater = Updater(File(app.cacheDir, "update"))
+
     private var api: Api? = null
     private var queue = newQueue()
     private var syncJob: Job? = null
     private val wake = Channel<Unit>(Channel.CONFLATED)
 
+    init {
+        checkUpdate()
+    }
+
+    private fun checkUpdate() {
+        viewModelScope.launch { update = updater.check() }
+    }
+
+    /** Mengunduh versi baru lalu membuka pemasang bawaan Android. */
+    fun installUpdate() {
+        val version = update ?: return
+        if (updateProgress != null || loggingIn || exam != null) return
+        updateProgress = 0
+        message = null
+        viewModelScope.launch {
+            try {
+                val file = updater.download(version) { updateProgress = it }
+                val context = getApplication<Application>()
+                val uri = FileProvider.getUriForFile(context, "${context.packageName}.update", file)
+                context.startActivity(
+                    Intent(Intent.ACTION_VIEW)
+                        .setDataAndType(uri, "application/vnd.android.package-archive")
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            } catch (_: IOException) {
+                showMessage("Pembaruan gagal diunduh. Periksa koneksi internet, lalu coba lagi.", error = true)
+            } catch (_: ActivityNotFoundException) {
+                showMessage("Pemasang tidak tersedia. Unduh versi terbaru dari exambro.jenderalcorp.com.", error = true)
+            } finally {
+                updateProgress = null
+            }
+        }
+    }
+
     private fun newQueue() = EventQueue { SystemClock.elapsedRealtime() }
 
     fun login(email: String, token: String, name: String) {
-        if (loggingIn || exam != null) return
+        if (loggingIn || updateProgress != null || exam != null) return
         prefs.edit { putString("email", email.trim()) }
         loggingIn = true
         message = null
@@ -135,6 +183,7 @@ class ExamViewModel(app: Application) : AndroidViewModel(app) {
     private fun end(text: String) {
         exam = null
         showMessage(text, error = false)
+        checkUpdate()
     }
 
     private fun showMessage(text: String, error: Boolean) {

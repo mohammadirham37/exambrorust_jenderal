@@ -21,6 +21,15 @@ class PolicyTest {
     }
 
     @Test
+    fun versions() {
+        assertTrue(isNewer("1.10.0", "1.9.9"))
+        assertTrue(isNewer("2.0", "1.9.9"))
+        assertFalse(isNewer("1.2.0", "1.2.0"))
+        assertFalse(isNewer("1.1.9", "1.2.0"))
+        assertFalse(isNewer("rusak", "1.2.0"))
+    }
+
+    @Test
     fun queueKeepsEventsUntilConfirmed() {
         var now = 0L
         val queue = EventQueue { now }

@@ -4,6 +4,7 @@ mod api;
 mod exam;
 mod kiosk;
 mod policy;
+mod update;
 mod windows;
 
 use std::{
@@ -36,7 +37,7 @@ struct Settings {
 pub struct AppState {
     pub exam: Mutex<Option<Arc<Exam>>>,
     settings: Mutex<Settings>,
-    /// Mencegah klik ganda pada tombol masuk.
+    /// Mencegah klik ganda pada tombol masuk, dan ditahan selama pembaruan agar ujian tidak terputus.
     logging_in: tokio::sync::Mutex<()>,
 }
 
@@ -176,6 +177,7 @@ fn main() {
 
     tauri::Builder::default()
         .enable_macos_default_menu(false) // menu bawaan berisi Cmd+Q
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let settings = load_settings(app.handle());
             app.manage(AppState {
@@ -185,7 +187,15 @@ fn main() {
             });
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![settings, login, exam_view, reload_exam, finish_exam])
+        .invoke_handler(tauri::generate_handler![
+            settings,
+            login,
+            update::check_update,
+            update::install_update,
+            exam_view,
+            reload_exam,
+            finish_exam
+        ])
         .on_window_event(|window, event| {
             if let WindowEvent::CloseRequested { api, .. } = event
                 && window.state::<AppState>().current().is_some()
